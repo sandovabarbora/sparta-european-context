@@ -430,42 +430,49 @@ section[id] { scroll-margin-top: 1rem; }
 {# ──────────────────────────────────────────────────────────────── #}
 <section id="director" class="director">
   <p class="stamp">30 sekund · pro pana ředitele</p>
-  <h2>Hlavní zjištění jednou větou</h2>
+  <h2>Co tento report je, a co není</h2>
 
   <p>
-    Sparta v Lize mistrů 2024/25 vypadla v ligové fázi (31. místo z 36).
-    Naše analýza 45 evropských klubů na veřejných datech ukazuje, že
-    <strong class="accent">Sparta stylově patří mezi postupující kluby</strong>,
-    sdílí herní profil s Borussií Dortmund, Arsenalem, Atalantou,
-    Bayerem Leverkusen. Stylový profil tedy není to, kvůli čemu Sparta
-    vypadla.
+    <strong>Váš analytický tým v této analýze nenajde nic o Spartě, co by
+    už nevěděl lépe.</strong> Máte Wyscout, máte tracking dat, máte
+    scouting reportů na každého soupeře, máte vlastní xG a opp-specific
+    metriky. Tento report pracuje výhradně s veřejnými daty (FBref,
+    Understat, Transfermarkt), což znamená že vidí <em>frakce</em> toho,
+    co Vy.
   </p>
-
   <p>
-    Konkrétní jednoduchá odlišnost, kterou veřejná data vidí:
-    <strong class="accent">Sparta dostává o třetinu více karet než průměr postupujícího klubu</strong>
-    (2,3 vs 1,8 / 90 minut). To je hypotéza, ne závěr: může indikovat,
-    že defenzivní strukturu nutí k spěšným zákrokům, kde by postupující
-    kluby spolehlivěji četly hru. Bez Vašich interních dat (tracking,
-    události u soupeřových šancí, fyzická kondice) to nelze potvrdit
-    ani vyvrátit, a to je vlastně hlavní bod této analýzy:
-    <em>veřejná data ukazují, kterou otázku má smysl si na Vašich datech
-    položit.</em>
+    Hodnota toho, co následuje, je tedy <strong class="accent">výhradně
+    metodologická</strong>, a má dvě roviny:
   </p>
-
   <p>
-    Připojený sken evropských peer-tier lig identifikoval tři konkrétní
-    mladé hráče (do 23 let, do 5 mil. €) odpovídající profilu, který by
-    tu hypotézu mohl rozbít, Antoni Kozubal (Lech Poznań), Christiaan
-    Ravych (Cercle Brugge), Jakob Breum (Go Ahead Eagles). Není to
-    shortlist k akci; je to ilustrace, jak se diagnostika
-    promítá do konkrétních jmen.
+    <strong>1. Calibration mirror.</strong> Postavila jsem rámec, který
+    mapuje libovolný klub na 8 stylových metrikách proti evropské
+    konkurenci. Když ho aplikujete na Vaše interní data (tracking, event,
+    fitness, opposition-specific), rozdíl mezi mým výstupem a Vaším
+    KVANTIFIKUJE hodnotu Vaší interní datové infrastruktury. Měřitelně,
+    ne tušeně.
+  </p>
+  <p>
+    <strong>2. Public-data limits.</strong> Nejlepší specifikace
+    predikčního modelu na CL ligovou fázi 2024/25 dosáhne při LOO-CV
+    AUC 0,68; samotný stylový model 0,48 s permutačním p = 0,94. To je
+    <strong class="accent">strop, ke kterému se každý outsider s veřejnými
+    daty může dostat</strong>. Pokud Vás obtěžují konzultanti s nabídkou
+    "AI predikcí ze sociálních metrik" nebo "xG benchmarků jako rozhodovacího
+    nástroje", máte teď kvantifikovanou hranici, čemu věřit.
+  </p>
+  <p style="font-style:italic; color:oklch(82% 0.01 30); margin-top:1rem; font-size:0.95rem;">
+    Co tento report nenabízí: shortlist hráčů k akci, taktické doporučení,
+    žádný nález o Spartě který by Váš tým neměl k dispozici dříve a lépe.
+    Co nabízí: recept, kvantifikovaný strop veřejné analýzy, a případně
+    diskusi nad tím, jak ten samý rámec aplikovat na Vaše interní data.
   </p>
 
-  <p style="font-style:italic; color:var(--muted); margin-top:1rem; font-size:0.95rem;">
-    Pokud by Vás nebo Vašeho analytika zajímala metodika podrobněji,
-    rád se sejdeme. Pokud ne, analýza zůstává veřejně dostupná
-    (MIT licence) a všechna data + kód jsou v <a href="https://github.com/sandovabarbora/sparta-european-context" style="color:var(--accent);">repozitáři</a>.
+  <p style="margin-top:1.4rem;">
+    Pokud by Vás nebo Vašeho analytika zajímala metodika podrobněji nebo
+    diskuse o tom, jak ji aplikovat na Vaše interní data, rád se sejdeme.
+    Pokud ne, analýza zůstává veřejně dostupná
+    (MIT licence) a všechna data + kód jsou v <a href="https://github.com/sandovabarbora/sparta-european-context" style="color:var(--bg);">repozitáři</a>.
   </p>
 </section>
 
@@ -1002,11 +1009,15 @@ section[id] { scroll-margin-top: 1rem; }
     Scout profily jsou seřazeny od největšího gapu (cards) k nejmenšímu.
     Generický útočný profil je v appendixu, Sparta v útočném objemu
     už nad průměrem postupujících je, takže "víc útoku" není primární páka.
-    <strong>Toto NENÍ shortlist k akci</strong>, je to methodologická
-    demonstrace, jak by se diagnostická hypotéza propisovala do profilového
-    skenu. Každý kandidát vyžaduje interní ověření dostupnosti, kontraktu,
-    fit-u, a, co nejdůležitější, validaci hypotézy ze začátku této sekce
-    vůči interním datům klubu.
+    <strong>Toto NENÍ shortlist k akci, a Váš scouting tým by s Wyscoutem
+    a interními trackingovými daty postavil výrazně přesnější seznam za
+    odpoledne.</strong> Tato sekce je methodologická demonstrace, jak by
+    se diagnostická hypotéza propisovala do profilového skenu při použití
+    výhradně veřejných dat. Hodnota je v <em>rámci</em>, ne v konkrétních
+    jménech: stejnou logiku můžete pustit na svůj interní player corpus
+    s mnohem bohatším feature setem (per-match tracking, pressing role,
+    chemistry s konkrétními spoluhráči) a dostat shortlist, který by
+    veřejná data nikdy nemohla produkovat.
   </p>
 
   {% if scout_profiles %}
