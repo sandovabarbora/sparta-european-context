@@ -44,15 +44,27 @@ logger = logging.getLogger(__name__)
 # the report to keep references consistent.
 SPARTA_KEY: str = "Sparta Praha"
 
-# Editorial palette per brief §2.5 — neutral background, charcoal text,
-# one desaturated accent (Sparta-adjacent without fan-club register).
-ACCENT_COLOR: str = "#a8323c"
-NEUTRAL_TEXT: str = "#1b1b1b"
-MUTED_TEXT: str = "#5e5e5e"
-GRID_COLOR: str = "#dddddd"
+# Warm paper palette — matches templates/report.html.j2 OKLCH tokens
+# (cream bg, warm-ink text, sparta accent). Hex equivalents pre-computed
+# so matplotlib stays dependency-light (no colorspacious / colormath).
+BG_CREAM: str = "#faf6ec"            # ≈ oklch(98% 0.012 70)
+BG_PAPER: str = "#f4ecdc"            # ≈ oklch(96% 0.018 65)
+ACCENT_COLOR: str = "#a8323c"        # ≈ oklch(50% 0.155 28) — warm sparta-red
+ACCENT_DEEP: str = "#7d2329"         # ≈ oklch(38% 0.150 25)
+NEUTRAL_TEXT: str = "#2a221a"        # ≈ oklch(22% 0.018 50) — warm ink
+MUTED_TEXT: str = "#6b6055"          # ≈ oklch(48% 0.012 55)
+GRID_COLOR: str = "#dfd3bd"          # ≈ oklch(85% 0.013 65)
+# Cluster palette — desaturated warm tones, no high-saturation primaries.
+# Reads as a quiet sketchbook, not a Tableau dashboard.
 CLUSTER_PALETTE: tuple[str, ...] = (
-    "#5a7ca6", "#7fa667", "#c79e4a", "#7a5fa6", "#b5667a",
-    "#4e8c8c", "#a06b3c", "#888888",
+    "#6b8aa3",  # dust blue
+    "#7d9466",  # sage
+    "#b3893c",  # ochre
+    "#8a5a7c",  # mauve
+    "#a8543a",  # terracotta
+    "#5c7d7a",  # eucalyptus
+    "#94704a",  # walnut
+    "#88817a",  # warm grey
 )
 
 # Metric → Czech reader-friendly label. Used to translate auto-generated
@@ -117,8 +129,8 @@ def render_atlas_svg(
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(width_in, height_in), dpi=100)
-    fig.patch.set_facecolor("white")
-    ax.set_facecolor("white")
+    fig.patch.set_facecolor(BG_PAPER)
+    ax.set_facecolor(BG_CREAM)
 
     # Split into corpus (labelled) vs background (small grey dots).
     # The 200+ non-corpus rows from scraped leagues clutter the map; show
@@ -144,7 +156,7 @@ def render_atlas_svg(
             sub = foreground[foreground[cluster_col] == cid]
             ax.scatter(
                 sub["pca_x"], sub["pca_y"],
-                s=52, alpha=0.9, edgecolor="white", linewidth=0.7,
+                s=52, alpha=0.9, edgecolor=BG_CREAM, linewidth=0.7,
                 color=CLUSTER_PALETTE[int(cid) % len(CLUSTER_PALETTE)],
                 label=f"Klastr {int(cid)}",
                 zorder=3,
@@ -152,7 +164,7 @@ def render_atlas_svg(
     else:
         ax.scatter(
             foreground["pca_x"], foreground["pca_y"],
-            s=52, alpha=0.9, edgecolor="white", linewidth=0.7,
+            s=52, alpha=0.9, edgecolor=BG_CREAM, linewidth=0.7,
             color=MUTED_TEXT, zorder=3,
         )
 
@@ -236,15 +248,15 @@ def render_discriminator_svg(
         return ""
 
     fig, ax = plt.subplots(figsize=(7.5, 6.5), dpi=100)
-    fig.patch.set_facecolor("white")
-    ax.set_facecolor("white")
+    fig.patch.set_facecolor(BG_PAPER)
+    ax.set_facecolor(BG_CREAM)
 
     colors = {"advanced": "#3d8c5c", "eliminated": "#b5443a"}
     for grp in ("advanced", "eliminated"):
         sub = cl[cl["outcome_group"] == grp]
         ax.scatter(
             sub[x_metric], sub[y_metric],
-            s=80, alpha=0.75, edgecolor="white", linewidth=0.8,
+            s=80, alpha=0.75, edgecolor=BG_CREAM, linewidth=0.8,
             color=colors[grp],
             label={"advanced": "Postupující (1.–24.)",
                    "eliminated": "Vypadlí (25.–36.)"}[grp],
@@ -321,8 +333,8 @@ def render_predictor_svg(
 
     rng = np.random.default_rng(42)
     fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=100)
-    fig.patch.set_facecolor("white")
-    ax.set_facecolor("white")
+    fig.patch.set_facecolor(BG_PAPER)
+    ax.set_facecolor(BG_CREAM)
 
     for actual, y_base, color, label in [
         (1, 1.0, "#3d8c5c", "Postoupili (1.–24.)"),
@@ -332,7 +344,7 @@ def render_predictor_svg(
         jitter = rng.uniform(-0.06, 0.06, size=len(sub))
         ax.scatter(
             sub["predicted_p_advance_loo"], np.full(len(sub), y_base) + jitter,
-            s=80, alpha=0.7, edgecolor="white", linewidth=0.7,
+            s=80, alpha=0.7, edgecolor=BG_CREAM, linewidth=0.7,
             color=color, label=label,
         )
 

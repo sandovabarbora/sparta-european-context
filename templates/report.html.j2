@@ -3,155 +3,373 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sparta Praha v evropském kontextu — stylistická analýza</title>
+<title>Sparta Praha v evropském kontextu, stylistická analýza</title>
 <meta name="description" content="Metodologická pozice Sparty Praha mezi evropskými kluby na základě veřejných dat. Sezona {{ season }}.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
-  --accent: {{ accent_color }};
-  --text: #1b1b1b;
-  --muted: #5e5e5e;
-  --bg: #ffffff;
-  --bg-soft: #fafafa;
-  --border: #e4e4e4;
-  --maxw: 880px;
-  --serif: Georgia, Charter, Cambria, "Source Serif Pro", "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  /* Warm cream paper palette in OKLCH, neutrals tinted toward 70° hue,
+     low chroma so background reads as paper not "colored". */
+  --bg:           oklch(98%  0.012 70);   /* warm cream */
+  --bg-warm:      oklch(96%  0.018 65);   /* slightly deeper paper, for accents */
+  --ink:          oklch(22%  0.018 50);   /* warm dark ink, not pure charcoal */
+  --ink-soft:     oklch(35%  0.015 50);
+  --muted:        oklch(48%  0.012 55);
+  --faint:        oklch(72%  0.014 60);   /* hairline borders, dividers */
+  --rule:         oklch(85%  0.013 65);   /* visible rules under headings */
+  --accent:       oklch(50%  0.155 28);   /* warm Sparta-red, ~6° warmer */
+  --accent-soft:  oklch(94%  0.045 30);   /* very pale accent wash */
+  --accent-deep:  oklch(38%  0.150 25);   /* deep, for emphasis text */
+
+  --maxw:   38rem;                        /* ~608px, long-form column */
+  --maxw-wide: 48rem;                     /* tables + charts get a bit more */
+  --serif:  "EB Garamond", "Adobe Garamond Pro", "Garamond", Charter, "Iowan Old Style", serif;
+  --sans:   "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono:   "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Vertical rhythm */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.75rem;
+  --space-4: 2.75rem;
+  --space-5: 4.5rem;
 }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.55;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.65;
+  font-feature-settings: "kern" 1, "liga" 1, "onum" 1;  /* old-style numerals */
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 5rem; }
-h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
-h1 { font-size: 2.1rem; margin: 0 0 0.4rem; letter-spacing: -0.01em; }
-h2 { font-size: 1.5rem; margin: 3rem 0 1rem; border-top: 1px solid var(--border); padding-top: 2rem; }
-h3 { font-size: 1.15rem; margin: 1.8rem 0 0.6rem; }
-h4 { font-size: 1rem; margin: 1.2rem 0 0.4rem; color: var(--muted); }
-p { margin: 0.7rem 0; }
-.subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 1.6rem; font-style: italic; }
-.meta-line { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
-.accent { color: var(--accent); }
-.exec {
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  padding: 1.6rem 1.8rem;
-  margin: 1.5rem 0 2.5rem;
-  border-radius: 2px;
+
+main {
+  max-width: var(--maxw-wide);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 2.5rem) 5rem;
 }
-.exec h2 {
-  border: none;
-  padding-top: 0;
-  margin: 0 0 0.8rem;
-  font-size: 1.1rem;
+
+article { max-width: var(--maxw); }
+
+/* Wide blocks (charts, tables) escape the prose column to use --maxw-wide */
+.wide { max-width: var(--maxw-wide); margin-left: 0; margin-right: 0; }
+
+/* ─── Typography ─────────────────────────────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 2.85rem);
+  font-weight: 500;
+  margin: 0 0 0.6rem;
+  letter-spacing: -0.018em;
+}
+h2 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-weight: 500;
+  margin: var(--space-5) 0 var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+h3 {
+  font-size: 1.3rem;
+  font-weight: 500;
+  font-style: italic;
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--ink-soft);
+}
+h4 {
+  font-size: 1rem;
+  font-weight: 600;
   font-family: var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
+  margin: var(--space-3) 0 var(--space-1);
 }
-.exec p:first-of-type { margin-top: 0; }
-.atlas-wrap { margin: 1.6rem 0; text-align: center; }
-.atlas-wrap svg { max-width: 100%; height: auto; }
-.tldr-bullets { padding-left: 1.2rem; margin: 1rem 0; }
-.tldr-bullets li { margin: 0.4rem 0; }
+
+p {
+  margin: var(--space-1) 0 var(--space-2);
+  font-family: var(--serif);
+}
+p, li {
+  /* Body type uses old-style figures for warmth in prose; tables override */
+  font-variant-numeric: oldstyle-nums;
+}
+strong { font-weight: 600; }
+em { font-style: italic; }
+
+.accent { color: var(--accent-deep); }
+
+/* ─── Header / byline ────────────────────────────────────────────────── */
+header.intro {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin: 0 0 var(--space-2);
+}
+.subtitle {
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  margin: 0 0 var(--space-2);
+  font-weight: 400;
+}
+.byline {
+  display: flex;
+  gap: 0.6rem 1.4rem;
+  flex-wrap: wrap;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: var(--space-2);
+  font-variant-numeric: lining-nums;
+}
+.byline strong { color: var(--ink-soft); font-weight: 600; }
+.byline a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
+.byline a:hover { border-bottom-color: var(--accent); }
+.toc {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: var(--space-2);
+  line-height: 1.9;
+}
+.toc a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--faint);
+  padding-bottom: 1px;
+}
+.toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ─── Director letter, opening salvo ────────────────────────────────── */
+.director {
+  margin: var(--space-4) 0 var(--space-5);
+  padding-left: clamp(0.8rem, 2vw, 1.5rem);
+  border-left: 2px solid var(--accent);
+  /* Slight indent on right keeps the asymmetric, hand-laid feel */
+}
+.director .stamp {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin: 0 0 var(--space-2);
+}
+.director h2 {
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  font-weight: 500;
+  font-style: italic;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: none;
+  color: var(--accent-deep);
+  letter-spacing: -0.01em;
+}
+.director p {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  margin: var(--space-1) 0 var(--space-2);
+}
+.director p:first-of-type::first-letter {
+  /* Subtle drop cap, NOT a magazine treatment */
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+/* ─── 3-min context, quieter framing ────────────────────────────────── */
+.exec { margin: var(--space-3) 0 var(--space-4); }
+.exec > h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+.exec > h2::before {
+  content: "·  ";
+  color: var(--accent);
+  margin-right: 0.1rem;
+}
+
+/* ─── Atlas / chart blocks ───────────────────────────────────────────── */
+.atlas-wrap {
+  margin: var(--space-3) 0;
+  background: var(--bg-warm);
+  border: 1px solid var(--faint);
+  padding: clamp(0.5rem, 1.5vw, 1.25rem);
+  border-radius: 2px;
+}
+.atlas-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.atlas-wrap + p[style*="italic"] {
+  margin-top: -0.4rem;
+  padding: 0 clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* ─── Lists ──────────────────────────────────────────────────────────── */
+.tldr-bullets {
+  list-style: none;
+  padding-left: 0;
+  margin: var(--space-2) 0;
+}
+.tldr-bullets li {
+  position: relative;
+  padding-left: 1.4rem;
+  margin: var(--space-2) 0;
+  line-height: 1.6;
+}
+.tldr-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0.25rem;
+  top: 0.85em;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* ─── Tables (dense, sans-serif, tabular figures) ────────────────────── */
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
-  margin: 0.8rem 0 1.4rem;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  margin: var(--space-2) 0 var(--space-3);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 thead th {
   text-align: left;
   font-weight: 600;
-  border-bottom: 2px solid var(--text);
-  padding: 0.4rem 0.6rem;
-  font-size: 0.78rem;
+  border-bottom: 1.5px solid var(--ink);
+  padding: 0.5rem 0.7rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   color: var(--muted);
 }
 tbody td {
-  padding: 0.45rem 0.6rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--faint);
   vertical-align: top;
+  color: var(--ink);
 }
-tbody tr:hover td { background: var(--bg-soft); }
-tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
-tbody tr.focus td { color: var(--accent); font-weight: 600; }
-.code, code { font-family: var(--mono); font-size: 0.85em; color: var(--muted); }
-.note {
-  border-left: 2px solid var(--border);
-  padding: 0.4rem 0 0.4rem 1rem;
-  margin: 1rem 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg-warm); }
+tbody td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
 }
-.director-tldr {
-  background: #fefcfa;
-  border: 1px solid var(--accent);
-  border-radius: 3px;
-  padding: 1.8rem 2rem;
-  margin: 1.5rem 0 2.5rem;
+tbody tr.focus td {
+  color: var(--accent-deep);
+  font-weight: 600;
+  background: var(--accent-soft);
 }
-.director-tldr h2 {
-  font-family: var(--serif);
-  font-size: 1.3rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  border: none;
-  color: var(--accent);
-}
-.director-tldr p {
-  font-size: 1.05rem;
-  line-height: 1.6;
-  margin: 0.7rem 0;
-}
-.director-tldr .stamp {
-  display: inline-block;
+tbody tr.focus:hover td { background: var(--accent-soft); }
+
+/* ─── Code, inline labels ────────────────────────────────────────────── */
+.code, code {
   font-family: var(--mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  padding: 0.15rem 0.5rem;
+  font-size: 0.82em;
+  color: var(--ink-soft);
+  background: var(--bg-warm);
+  padding: 0.05rem 0.3rem;
   border-radius: 2px;
-  margin-bottom: 0.6rem;
+  font-variant-numeric: tabular-nums lining-nums;
 }
-.toc { font-size: 0.85rem; color: var(--muted); margin: 0 0 2rem; }
-.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
-.toc a:hover { color: var(--accent); border-color: var(--accent); }
-footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 1.5rem; }
-@media (max-width: 600px) {
-  h1 { font-size: 1.6rem; }
-  h2 { font-size: 1.3rem; }
-  main { padding: 1.5rem 1rem 3rem; }
-  table { font-size: 0.85rem; }
+
+/* ─── Notes / asides, quiet, italic ─────────────────────────────────── */
+.note {
+  margin: var(--space-2) 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.55;
+  /* No left rule, already in the prose flow, the italic carries it */
+}
+.note strong { font-style: normal; color: var(--ink-soft); }
+
+/* ─── Footer / colophon ──────────────────────────────────────────────── */
+footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: lining-nums;
+}
+footer a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
+footer a:hover { border-bottom-color: var(--accent); }
+
+/* ─── Section ids, anchor scroll margin ─────────────────────────────── */
+section[id] { scroll-margin-top: 1rem; }
+
+/* ─── Mobile ──────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.4rem; }
+  h3 { font-size: 1.2rem; }
+  table { font-size: 0.84rem; }
+  thead th, tbody td { padding: 0.4rem 0.5rem; }
+  .director { padding-left: 0.75rem; }
+}
+
+/* ─── Print ───────────────────────────────────────────────────────────── */
+@media print {
+  body { background: white; color: black; font-size: 11pt; }
+  .atlas-wrap { background: white; border: 1px solid #ccc; }
+  .toc { display: none; }
+  a { color: inherit; text-decoration: none; }
+  footer { border-top: 1px solid #ccc; }
+  section { break-inside: avoid-page; }
 }
 </style>
 </head>
 <body>
 <main>
+<article>
 
-<header>
+<header class="intro">
+  <p class="eyebrow">Analytický report · {{ season }}</p>
   <h1>Sparta Praha v evropském kontextu</h1>
-  <p class="subtitle">Metodologická pozice mezi {{ n_clubs }} evropskými kluby · sezona {{ season }}</p>
-  <p class="meta-line">
-    Vygenerováno {{ generated_at }} ·
-    Veřejné zdroje (FBref, Understat, Transfermarkt) ·
-    Replikovatelná metoda, ne strategické doporučení.
+  <p class="subtitle">
+    Stylistická pozice mezi {{ n_clubs }} evropskými kluby a jeden konkrétní gap, který veřejná data dokáží pojmenovat.
+  </p>
+  <p class="byline">
+    <span><strong>Barbora Šandová</strong> · Data &amp; Cloud Engineer</span>
+    <span>{{ generated_at }}</span>
+    <span><a href="https://datasimply.eu">datasimply.eu</a></span>
+    <span><a href="https://github.com/sandovabarbora/sparta-european-context">repozitář</a></span>
   </p>
   <nav class="toc">
-    <a href="#director">30 s (řediteli)</a> ·
-    <a href="#exec">3 min (kontext)</a> ·
-    <a href="#methodology">30 min (metodologie)</a> ·
+    <a href="#director">30 s · pro ředitele</a> ·
+    <a href="#exec">3 min · kontext</a> ·
+    <a href="#methodology">30 min · metodologie</a> ·
     <a href="#scout">Profil-match</a> ·
     <a href="#limits">Omezení</a> ·
     <a href="#sources">Zdroje</a>
@@ -160,15 +378,16 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 
 {# ──────────────────────────────────────────────────────────────── #}
 {# Director-tier: 30 seconds, pure football language, no jargon     #}
+{# Treated as an opening letter, left rule, no box.                #}
 {# ──────────────────────────────────────────────────────────────── #}
-<section id="director" class="director-tldr">
-  <span class="stamp">30 sekund · pro pana ředitele</span>
+<section id="director" class="director">
+  <p class="stamp">30 sekund · pro pana ředitele</p>
   <h2>Hlavní zjištění jednou větou</h2>
 
   <p>
     Sparta v Lize mistrů 2024/25 vypadla v ligové fázi (31. místo z 36).
     Naše analýza 45 evropských klubů na veřejných datech ukazuje, že
-    <strong class="accent">Sparta stylově patří mezi postupující kluby</strong> —
+    <strong class="accent">Sparta stylově patří mezi postupující kluby</strong>,
     sdílí herní profil s Borussií Dortmund, Arsenalem, Atalantou,
     Bayerem Leverkusen. Stylový profil tedy není to, kvůli čemu Sparta
     vypadla.
@@ -181,7 +400,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     že defenzivní strukturu nutí k spěšným zákrokům, kde by postupující
     kluby spolehlivěji četly hru. Bez Vašich interních dat (tracking,
     události u soupeřových šancí, fyzická kondice) to nelze potvrdit
-    ani vyvrátit — a to je vlastně hlavní bod této analýzy:
+    ani vyvrátit, a to je vlastně hlavní bod této analýzy:
     <em>veřejná data ukazují, kterou otázku má smysl si na Vašich datech
     položit.</em>
   </p>
@@ -189,7 +408,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   <p>
     Připojený sken evropských peer-tier lig identifikoval tři konkrétní
     mladé hráče (do 23 let, do 5 mil. €) odpovídající profilu, který by
-    tu hypotézu mohl rozbít — Antoni Kozubal (Lech Poznań), Christiaan
+    tu hypotézu mohl rozbít, Antoni Kozubal (Lech Poznań), Christiaan
     Ravych (Cercle Brugge), Jakob Breum (Go Ahead Eagles). Není to
     shortlist k akci; je to ilustrace, jak se diagnostika
     promítá do konkrétních jmen.
@@ -213,7 +432,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     pokouší předpovědět, kdo postoupí a kdo vypadne, podle veřejných
     herních metrik (držení míče, střely, xG, kartování, atd.).
     <strong>Model na úrovni jednotlivého klubu spolehlivě fungovat
-    nezačal</strong> — 31 zápasů jedné CL sezony je příliš malý vzorek
+    nezačal</strong>, 31 zápasů jedné CL sezony je příliš malý vzorek
     na to, aby veřejná data dala přesnou předpověď. To zjištění samo
     o sobě je hodnotné: říká, že hloubková práce s vašimi interními
     daty bude vždycky strukturálně přesnější než cokoliv, co my zvenku
@@ -227,7 +446,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     {% if rigorous and rigorous.sparta_across_specs %}
     <li>
       Podle veřejných metrik Sparta vypadala spíše jako klub, který by
-      měl postoupit — její <strong>stylistický odhad postupu</strong> se
+      měl postoupit, její <strong>stylistický odhad postupu</strong> se
       pohyboval kolem <strong>{{ (rigorous.sparta_across_specs.spec_A * 100) | round(0) | int }} %</strong>
       v naivním modelu.
     </li>
@@ -235,14 +454,14 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
       Po férovém zohlednění toho, že Sparta je <strong>český klub v poli
       z velké části složeném z Big-5 lig</strong> (které mají systémově
       vyšší kádrové investice), se její šance vyrovnaly k
-      <strong>{{ (rigorous.sparta_across_specs.spec_B * 100) | round(0) | int }} %</strong> — mince.
+      <strong>{{ (rigorous.sparta_across_specs.spec_B * 100) | round(0) | int }} %</strong>, mince.
       Realita: vypadla. Rozdíl mezi naivním a férovým odhadem (oba ze
       stejných veřejných dat) ukazuje, jak důležitý je kontext, který
       veřejná čísla zachytí jen částečně.
     </li>
     {% else %}
     <li>
-      Model nedokáže rozhodnout — interval nejistoty pokrývá většinu
+      Model nedokáže rozhodnout, interval nejistoty pokrývá většinu
       rozsahu mezi "jistě postoupí" a "jistě vypadne".
     </li>
     {% endif %}
@@ -254,10 +473,10 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   </div>
   <p style="font-style:italic; color:var(--muted); font-size:0.85rem; margin-top:-0.4rem;">
     Predikce naivního modelu (vodorovná osa) vs skutečný výsledek (svislá
-    osa). Spartu vidíte vpravo nahoře — model ji řadil mezi postupující,
+    osa). Spartu vidíte vpravo nahoře, model ji řadil mezi postupující,
     realita ne. Stejnou chybu (různě velkou) udělal u Red Star Bělehrad,
     Young Boys, Bologna. Naopak Brest, podle modelu se 18 % nadějí,
-    postoupil — model takovou hloubku z veřejných dat nezná.
+    postoupil, model takovou hloubku z veřejných dat nezná.
   </p>
   {% endif %}
 
@@ -268,14 +487,14 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     vs 1,75 karet na 90 minut). Hypotéza: defenzivní rozpad nutí k
     spěšným/desperátním zákrokům namísto positional anticipation, kterou
     elitní kluby Big-5 ligy ovládají s nadprůměrnou kádrovou hloubkou.
-    Hypotéza ne ověřená — ověřit ji dokáží jen interní data klubu
+    Hypotéza ne ověřená, ověřit ji dokáží jen interní data klubu
     (tracking polohy hráče v okamžiku faulu, defensive event sequences,
     fitness pod zátěží).
   </p>
 
   <p style="font-size:0.95rem; color:var(--muted); margin-top:1rem;">
     Podrobná metodologie (přesnost modelu, intervaly nejistoty, permutační
-    test, specifikační varianty, kalibrace) je v sekci níže — <em>určená
+    test, specifikační varianty, kalibrace) je v sekci níže, <em>určená
     pro analytický tým</em>. Detailní seznam scout kandidátů s odůvodněním
     profilů a vazbou na konkrétní Spartin gap je ještě dál.
   </p>
@@ -315,7 +534,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     P o víc než ~5 procentních bodů. To znamená, že Spartin gap mezi
     79% modelovou pravděpodobností a 0% realitou <strong>nelze vysvětlit
     zlepšením jediné veřejné metriky</strong>. Vysvětlení leží mimo to,
-    co tato analýza vidí — a to je přesně argument pro hodnotu interních dat.
+    co tato analýza vidí, a to je přesně argument pro hodnotu interních dat.
   </p>
   {% endif %}
 
@@ -327,7 +546,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     metrikách překračuje průměr postupujících, defenzivně se řadí blíže
     vypadlým. Multivariate model (předchozí sekce) ale ukazuje, že tato
     descriptive pattern <strong>není dost silná na to, aby outcome
-    skutečně predikovala</strong> — proto nestačí.
+    skutečně predikovala</strong>, proto nestačí.
   </p>
 
   {% if discriminator_svg %}
@@ -365,13 +584,13 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   <p class="note" style="margin-top:0.4rem;">
     Cohen's d > 0,8 = velký efekt. Sparta na ofenzivních metrikách
     překračuje průměr postupujících (xG, střely). Na xGA je blíže k
-    vypadlým — což je signál, ne diagnóza: interní data klubu mohou
+    vypadlým, což je signál, ne diagnóza: interní data klubu mohou
     rozhodnout, jestli jde o systémový vzor obrany nebo o důsledek
     konkrétní série zápasů.
   </p>
   {% endif %}
 
-  <h3 style="margin-top:1.4rem;">Pro kontext — stylistická pozice na Atlasu</h3>
+  <h3 style="margin-top:1.4rem;">Pro kontext, stylistická pozice na Atlasu</h3>
   {% if sparta_neighbors_euc %}
   <p>
     Pět nejbližších evropských stylistických sousedů Sparty (eukleidovská
@@ -388,7 +607,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     {% endif %}
   </div>
 
-  <h3 style="margin-top:1.2rem;">Co dělá tato analýza — a co naopak NE</h3>
+  <h3 style="margin-top:1.2rem;">Co dělá tato analýza, a co naopak NE</h3>
   <ul class="tldr-bullets">
     <li>
       <strong>Dělá:</strong> kvantifikuje stylistickou pozici Sparty mezi
@@ -400,7 +619,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     <li>
       <strong>Nedělá:</strong> nedoporučuje konkrétní akce, taktické
       úpravy ani transfery. Nepracuje s tracking daty, event-level daty
-      ani interními scouting reporty — to vše je v rukách klubu a má
+      ani interními scouting reporty, to vše je v rukách klubu a má
       nesrovnatelně vyšší informační hodnotu pro rozhodnutí.
     </li>
     {% if n_imputed %}
@@ -411,7 +630,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
       <em>modelově odhadnuté</em> z FBref základních statistik (R² Ridge
       pro xG = 0,88 na 5-fold CV). Pozice Sparty na Atlasu je tedy
       <strong>směrová, ne definitivní</strong>. Klíčový závěr (defenzivní
-      mezera) je nicméně potvrzen i čistě měřenými metrikami — viz
+      mezera) je nicméně potvrzen i čistě měřenými metrikami, viz
       shots/90 v tabulce výše.
     </li>
     {% endif %}
@@ -430,7 +649,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   <h2>Metodologie · pro analytika</h2>
 
   {% if rigorous %}
-  <h3>Predikční model — robustnost</h3>
+  <h3>Predikční model, robustnost</h3>
   <p>
     L2-regularizovaná logistická regrese trénovaná na 7 z-skórovaných
     stylových metrikách 31 klubů ligové fáze CL 2024/25 (advance vs
@@ -483,7 +702,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     {{ rigorous.permutation.null_median_auc | cz_num(3) }},
     two-sided <strong>p = {{ rigorous.permutation.p_value_two_sided | cz_num(3) }}</strong>.
     Spec A AUC tedy <strong>není statisticky odlišitelný od náhody</strong> při
-    α = 0,05 — což je samo o sobě podstatný výsledek, ne neúspěch metody.
+    α = 0,05, což je samo o sobě podstatný výsledek, ne neúspěch metody.
   </p>
 
   {% if rigorous.calibration_bins %}
@@ -512,7 +731,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   </table>
   <p class="note">
     Miscalibration v extrémních binech (over-confident vysoké binů,
-    under-confident dolních) — symptom n = 31, p = 7. Pro robustní
+    under-confident dolních), symptom n = 31, p = 7. Pro robustní
     kalibraci by chtěla aspoň 3-4 sezony s konzistentním formátem;
     nový 36-team Swiss LP debutoval 2024/25, takže to teprve uvidíme.
   </p>
@@ -616,7 +835,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     </tbody>
   </table>
   <p class="note">
-    Eukleidovská a kosinová metrika se v tomto měřítku často rozcházejí —
+    Eukleidovská a kosinová metrika se v tomto měřítku často rozcházejí,
     rozdíl je signál hodný interního prozkoumání.
   </p>
   {% endif %}
@@ -647,7 +866,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 
   {% if trajectory %}
   <h3>Trajektorie 2024/25 → 2025/26</h3>
-  <p>Měření průběžné — interpretovat směrově, ne definitivně.</p>
+  <p>Měření průběžné, interpretovat směrově, ne definitivně.</p>
   <table>
     <thead>
       <tr><th>Klub</th><th class="num">ΔPC1</th><th class="num">ΔPC2</th><th class="num">|posun|</th></tr>
@@ -670,30 +889,30 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 {# Scout Cone                                                        #}
 {# ──────────────────────────────────────────────────────────────── #}
 <section id="scout">
-  <h2>Scout Cone — kandidáti vázáni na diagnostiku</h2>
+  <h2>Scout Cone, kandidáti vázáni na diagnostiku</h2>
 
   <p style="font-size:1.05rem; line-height:1.5;">
     Profily níže <strong>explicitně navazují na nálezy z předchozích sekcí</strong>.
     Sparta v rigorous analýze vykazuje konkrétní mezery vs průměru
-    postupujících CL klubů — největší jsou:
+    postupujících CL klubů, největší jsou:
   </p>
   <ul class="tldr-bullets">
-    <li><strong>cards_per90 +33 %</strong> (Sparta 2,31 vs adv ⌀ 1,75) —
+    <li><strong>cards_per90 +33 %</strong> (Sparta 2,31 vs adv ⌀ 1,75),
       hypotéza: defenzivní rozpad nutí ke spěšným fauleům</li>
-    <li><strong>xga_per90 +8 %</strong> (Sparta 1,21 vs adv ⌀ 1,12) —
+    <li><strong>xga_per90 +8 %</strong> (Sparta 1,21 vs adv ⌀ 1,12),
       permisivnější obrana než postupující kluby</li>
     <li><strong>sot_pct −4 % a xg_per90 −10 %</strong> (Sparta 34,5 vs 35,9;
-      2,00 vs 2,22) — vysoký objem střel (16,1/90 nad ⌀), ale slabší kvalita;
+      2,00 vs 2,22), vysoký objem střel (16,1/90 nad ⌀), ale slabší kvalita;
       hypotéza: turnovery → vynucené dlouhé střely</li>
   </ul>
   <p style="font-size:0.95rem; color:var(--muted);">
     Scout profily jsou seřazeny od největšího gapu (cards) k nejmenšímu.
-    Generický útočný profil je v appendixu — Sparta v útočném objemu
+    Generický útočný profil je v appendixu, Sparta v útočném objemu
     už nad průměrem postupujících je, takže "víc útoku" není primární páka.
-    <strong>Toto NENÍ shortlist k akci</strong> — je to methodologická
+    <strong>Toto NENÍ shortlist k akci</strong>, je to methodologická
     demonstrace, jak by se diagnostická hypotéza propisovala do profilového
     skenu. Každý kandidát vyžaduje interní ověření dostupnosti, kontraktu,
-    fit-u, a — co nejdůležitější — validaci hypotézy ze začátku této sekce
+    fit-u, a, co nejdůležitější, validaci hypotézy ze začátku této sekce
     vůči interním datům klubu.
   </p>
 
@@ -736,7 +955,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
       </tbody>
     </table>
     {% else %}
-    <p class="note">Žádní kandidáti — pool je příliš malý pro tuto pozici po filtrech.</p>
+    <p class="note">Žádní kandidáti, pool je příliš malý pro tuto pozici po filtrech.</p>
     {% endif %}
     {% endfor %}
   {% else %}
@@ -747,7 +966,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 </section>
 
 {# ──────────────────────────────────────────────────────────────── #}
-{# Limitations — MANDATORY (brief §9.4), in Czech                    #}
+{# Limitations, MANDATORY (brief §9.4), in Czech                    #}
 {# ──────────────────────────────────────────────────────────────── #}
 <section id="limits">
   <h2>Omezení této analýzy</h2>
@@ -763,7 +982,7 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   Pro {{ n_imputed }} klubů ze {{ n_clubs }} (mimo Big-5 ligy) jsou
   klíčové metriky (xG, xGA, press_intensity) <em>modelové odhady</em>
   z FBref základních statistik, ne přímá měření. Sparta patří mezi tyto
-  kluby — její pozice na mapě je <strong>směrová, ne definitivní</strong>.
+  kluby, její pozice na mapě je <strong>směrová, ne definitivní</strong>.
   Rozdíl skutečnosti od odhadu může být významný a vyžaduje validaci
   proti vašim interním datům.</p>
 
@@ -823,16 +1042,17 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 
 <footer>
   <p>
-    Autor: <strong>Barbora Šandová</strong> · Data &amp; Cloud Engineer ·
-    <a href="https://datasimply.eu">datasimply.eu</a>
+    Autor a metodika: <strong>Barbora Šandová</strong>, Data &amp; Cloud Engineer.
+    Web <a href="https://datasimply.eu">datasimply.eu</a>.
   </p>
   <p>
-    Repozitář s kódem a metodologií:
-    <a href="https://github.com/barborasandova/sparta-european-context">github.com/barborasandova/sparta-european-context</a>
-    · MIT licence
+    Kód a podklady (MIT licence) v repozitáři
+    <a href="https://github.com/sandovabarbora/sparta-european-context">sandovabarbora/sparta-european-context</a>.
+    Reprodukovatelné z čistého klonu příkazem <code>make all</code>.
   </p>
 </footer>
 
+</article>
 </main>
 </body>
 </html>
