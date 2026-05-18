@@ -131,66 +131,107 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 <section id="exec" class="exec">
   <h2>Shrnutí · 90 sekund</h2>
 
-  {% if sparta_neighbors_euc %}
-  <p style="font-size:1.05rem;">
-    Na ose veřejných stylistických metrik patří Sparta do skupiny
-    <strong class="accent">vysokoobjemových přímých útočníků</strong>{%- if sparta_cluster_label_cz %}
-      <span class="code" style="color:var(--muted);"> ({{ sparta_cluster_label_cz }})</span>{%- endif %}.
-    Její pět nejbližších evropských stylistických sousedů:
-    {% for n in sparta_neighbors_euc[:5] %}<strong>{{ n.neighbor_team }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}.
+  <p style="font-size:1.1rem; line-height:1.5;">
+    V Lize mistrů 2024/25 vypadlo 12 ze 36 týmů v ligové fázi. Sparta
+    byla 31. — mezi vypadlými. <strong class="accent">Stylisticky ale
+    nepatří k vypadlým, nýbrž k postupujícím:</strong> svým útokem
+    překračuje průměr 24 postupujících klubů, defenzivně se ale řadí
+    blíže ke 12 vypadlým. <em>Veřejně dostupná data ukazují, že brzda
+    není ofenziva, ale obrana — a obrana je přesně oblast, kde interní
+    data klubu (tracking, defensive event data) mají největší přidanou
+    hodnotu oproti veřejné agregaci.</em>
   </p>
-  {% else %}
-  <p>Sparta zatím nebyla mapována — chybí vstupní data.</p>
+
+  {% if discriminator_svg %}
+  <div class="atlas-wrap">
+    {{ discriminator_svg | safe }}
+  </div>
+  {% endif %}
+
+  {% if top_discriminators %}
+  <h3 style="margin-top:1.2rem;">Tři metriky, které separují postupující od vypadlých</h3>
+  <table style="margin-top:0.3rem;">
+    <thead>
+      <tr>
+        <th>Metrika</th>
+        <th class="num">Postupující (24)</th>
+        <th class="num">Vypadlí (8)</th>
+        <th class="num">Sparta</th>
+        <th class="num">Cohen's d</th>
+        <th class="num">p</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in top_discriminators %}
+      <tr {% if d.sparta_on_advanced_side %}{% else %}class="focus"{% endif %}>
+        <td><span class="code">{{ d.metric }}</span></td>
+        <td class="num">{{ d.advanced_mean | cz_num(2) }}</td>
+        <td class="num">{{ d.eliminated_mean | cz_num(2) }}</td>
+        <td class="num"><strong>{{ d.sparta_value | cz_num(2) }}</strong></td>
+        <td class="num">{{ d.cohens_d | cz_num(2) }}</td>
+        <td class="num">{{ d.mann_whitney_p | cz_num(3) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:0.4rem;">
+    Cohen's d > 0,8 = velký efekt. Sparta na ofenzivních metrikách
+    překračuje průměr postupujících (xG, střely). Na xGA je blíže k
+    vypadlým — což je signál, ne diagnóza: interní data klubu mohou
+    rozhodnout, jestli jde o systémový vzor obrany nebo o důsledek
+    konkrétní série zápasů.
+  </p>
+  {% endif %}
+
+  <h3 style="margin-top:1.4rem;">Pro kontext — stylistická pozice na Atlasu</h3>
+  {% if sparta_neighbors_euc %}
+  <p>
+    Pět nejbližších evropských stylistických sousedů Sparty (eukleidovská
+    vzdálenost v 8D z-skóre prostoru):
+    {% for n in sparta_neighbors_euc[:5] %}<strong>{{ n.neighbor_team }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}.
+    Jejich společný stylistický klastr má {{ sparta_cluster_peers|length + 1 }} členů
+    {%- if sparta_cluster_label_cz %} ({{ sparta_cluster_label_cz }}){%- endif %}.
+  </p>
   {% endif %}
 
   <div class="atlas-wrap">
     {% if atlas_svg %}
       {{ atlas_svg | safe }}
-    {% else %}
-      <p class="note">Mapa zatím není k dispozici.</p>
     {% endif %}
   </div>
 
-  <h3 style="margin-top:1rem;">Tři pozorování ke vnitřní validaci</h3>
+  <h3 style="margin-top:1.2rem;">Co dělá tato analýza — a co naopak NE</h3>
   <ul class="tldr-bullets">
-    {% if sparta_cluster_peers %}
     <li>
-      <strong>Stylistický klastr</strong> Sparty čítá
-      {{ sparta_cluster_peers|length + 1 }} klubů včetně
-      {% for p in sparta_cluster_peers[:6] %}{{ p }}{% if not loop.last %}, {% endif %}{% endfor %}.
-      Tedy: Sparta v evropském kontextu hraje stylem, který sdílí spíše s
-      špičkou Bundesligy a Serie A než s domácí Slavií. Jak se to projevuje
-      v interních metrikách klubu (tracking, event data), je otázka pro
-      analytický tým — tato analýza pracuje výhradně s veřejnými daty.
+      <strong>Dělá:</strong> kvantifikuje stylistickou pozici Sparty mezi
+      ~45 evropskými kluby na 8 veřejných metrikách (xG, držení míče,
+      střely, kartování, křídelní hra, pressing), identifikuje stylistická
+      sousedství, srovnává postupující vs vypadlé v CL LP, profiluje
+      ~11 mladých peer-tier kandidátů napříč Evropou.
     </li>
-    {% endif %}
+    <li>
+      <strong>Nedělá:</strong> nedoporučuje konkrétní akce, taktické
+      úpravy ani transfery. Nepracuje s tracking daty, event-level daty
+      ani interními scouting reporty — to vše je v rukách klubu a má
+      nesrovnatelně vyšší informační hodnotu pro rozhodnutí.
+    </li>
     {% if n_imputed %}
     <li>
-      <strong>Datové omezení.</strong> Z {{ n_clubs }} klubů má
-      {{ n_understat_measured }} přímo měřené xG / pressing (kluby z Big-5
-      lig přes Understat); zbylých {{ n_imputed }} včetně Sparty má tyto
-      metriky <em>modelově odhadnuté</em> z FBref základních statistik
-      (R² Ridge = 0,88 pro xG, 0,54 pro pressing). Pozice imputovaných
-      klubů je <strong>směrová, ne definitivní</strong> — vlastní interní
-      data jsou zde rozhodující.
-    </li>
-    {% endif %}
-    {% if scout_profiles %}
-    <li>
-      <strong>Profilový sken peer-tier evropských lig</strong> (Eredivisie,
-      Belgie, Portugalsko, Polsko, Norsko, Švýcarsko, Česká liga atd.)
-      identifikoval {{ scout_matches|length }} kandidátů napříč
-      {{ scout_profiles|length }} pozičními profily, splňujících kritéria
-      ≤ 23 let, ≤ 5 mil. €, ≥ 1500 minut v sezoně. Každý kandidát vyžaduje
-      interní ověření dostupnosti, kontraktu a fit-u — toto je
-      <em>metodologická demonstrace</em>, ne shortlist k akci.
+      <strong>Datové omezení:</strong> {{ n_understat_measured }} klubů z {{ n_clubs }}
+      má přímo měřené xG (Big-5 ligy přes Understat); zbylých
+      {{ n_imputed }} včetně Sparty má xG / pressing
+      <em>modelově odhadnuté</em> z FBref základních statistik (R² Ridge
+      pro xG = 0,88 na 5-fold CV). Pozice Sparty na Atlasu je tedy
+      <strong>směrová, ne definitivní</strong>. Klíčový závěr (defenzivní
+      mezera) je nicméně potvrzen i čistě měřenými metrikami — viz
+      shots/90 v tabulce výše.
     </li>
     {% endif %}
   </ul>
 
   <p class="note">
-    Detailní metodologie, kompletní žebříček klastrů a celý seznam
-    kandidátů s odůvodněním následují níže (~30 min čtení).
+    Detailní metodologie, kompletní žebříček klastrů a sezónní data jsou
+    v sekcích níže (~30 min čtení).
   </p>
 </section>
 

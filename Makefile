@@ -92,6 +92,9 @@ atlas-cluster:
 atlas-trajectory:
 	$(PY) -m sparta_european_context.atlas_trajectory
 
+outcome-analysis:
+	$(PY) -m sparta_european_context.outcome_analysis
+
 scout:
 	$(PY) -m sparta_european_context.scout
 

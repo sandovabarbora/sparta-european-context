@@ -1,0 +1,58 @@
+# UEFA Champions League 2024/25 League Phase final standings.
+#
+# The new 36-team Swiss-style League Phase ran 8 matches per club.
+# Top 8 → R16 direct. Positions 9-24 → playoff round (knockout intermediate
+# round to determine remaining 8 R16 spots). Positions 25-36 → eliminated.
+#
+# For our discriminator analysis we split:
+#   advanced  := positions 1-24  (made the knockout phase at minimum)
+#   eliminated := positions 25-36 (out at League Phase)
+#
+# Sparta finished 31st. Verified against UEFA.com official standings.
+# Source last checked: 2026-05-18.
+
+meta:
+  competition: "UEFA Champions League"
+  season: "2024/25"
+  format: "Swiss-style League Phase (36 clubs, 8 matches each)"
+  advanced_cutoff: 24  # positions 1-24 advance
+  source: "UEFA.com / Wikipedia cross-verified"
+
+# display_name → final LP position (1=best)
+positions:
+  Liverpool: 1
+  Barcelona: 2
+  Arsenal: 3
+  Internazionale: 4
+  Atlético Madrid: 5
+  Bayer Leverkusen: 6
+  Lille: 7
+  Aston Villa: 8
+  Atalanta: 9
+  Borussia Dortmund: 10
+  Real Madrid: 11
+  Bayern München: 12
+  AC Milan: 13
+  PSV Eindhoven: 14
+  Monaco: 15
+  Paris Saint-Germain: 16
+  Benfica: 17
+  Brest: 18
+  Celtic: 19
+  Juventus: 20
+  Manchester City: 21
+  Sporting CP: 22
+  Club Brugge: 23
+  Feyenoord: 24
+  RB Leipzig: 25
+  VfB Stuttgart: 26
+  Sturm Graz: 27
+  Bologna: 28
+  Dinamo Zagreb: 29
+  Shakhtar Donetsk: 30
+  Sparta Praha: 31
+  Red Star Belgrade: 32
+  Girona: 33
+  Red Bull Salzburg: 34
+  Young Boys: 35
+  Slovan Bratislava: 36

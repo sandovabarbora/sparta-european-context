@@ -212,6 +212,94 @@ def _axis_label(default: str, loadings: pd.DataFrame | None, pc: str) -> str:
     return f"{default} ({var * 100:.0f}% rozptylu)"
 
 
+def render_discriminator_svg(
+    features: pd.DataFrame,
+    x_metric: str = "xg_per90",
+    y_metric: str = "xga_per90",
+    focus_team: str = SPARTA_KEY,
+) -> str:
+    """Two-metric scatter: x=attack quality, y=defensive permissiveness.
+
+    Points coloured by CL outcome group ("advanced" vs "eliminated").
+    Means rendered as crosshairs. Sparta marked with the accent ring.
+    Y axis inverted so "better defensively" = top of chart.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    if "outcome_group" not in features.columns:
+        return ""
+    cl = features[features["outcome_group"].isin(["advanced", "eliminated"])].copy()
+    if cl.empty or x_metric not in cl.columns or y_metric not in cl.columns:
+        return ""
+
+    fig, ax = plt.subplots(figsize=(7.5, 6.5), dpi=100)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+
+    colors = {"advanced": "#3d8c5c", "eliminated": "#b5443a"}
+    for grp in ("advanced", "eliminated"):
+        sub = cl[cl["outcome_group"] == grp]
+        ax.scatter(
+            sub[x_metric], sub[y_metric],
+            s=80, alpha=0.75, edgecolor="white", linewidth=0.8,
+            color=colors[grp],
+            label={"advanced": "Postupující (1.–24.)",
+                   "eliminated": "Vypadlí (25.–36.)"}[grp],
+        )
+        # Group mean as a faint crosshair
+        ax.axvline(sub[x_metric].mean(), color=colors[grp], alpha=0.25,
+                   linewidth=1.0, linestyle="--")
+        ax.axhline(sub[y_metric].mean(), color=colors[grp], alpha=0.25,
+                   linewidth=1.0, linestyle="--")
+
+    # Labels for every CL club (small)
+    for _, row in cl.iterrows():
+        name = row.get("display_name") or row.get("team")
+        if not name:
+            continue
+        is_focus = name == focus_team
+        ax.annotate(
+            name,
+            (row[x_metric], row[y_metric]),
+            fontsize=8 if not is_focus else 11,
+            color=ACCENT_COLOR if is_focus else NEUTRAL_TEXT,
+            weight="bold" if is_focus else "normal",
+            xytext=(5, 5), textcoords="offset points",
+            alpha=0.95 if is_focus else 0.7,
+            zorder=4,
+        )
+
+    focus = cl[cl["display_name"] == focus_team]
+    if not focus.empty:
+        ax.scatter(
+            focus[x_metric], focus[y_metric],
+            s=260, facecolors="none", edgecolors=ACCENT_COLOR,
+            linewidths=2.4, zorder=5,
+        )
+
+    ax.set_xlabel("xG / 90  →  silnější útok", color=MUTED_TEXT, fontsize=9)
+    ax.set_ylabel("xGA / 90  →  permisivnější obrana", color=MUTED_TEXT, fontsize=9)
+    ax.tick_params(colors=MUTED_TEXT, labelsize=8)
+    for spine in ax.spines.values():
+        spine.set_edgecolor(GRID_COLOR)
+    ax.legend(loc="lower right", fontsize=8, frameon=False, labelcolor=MUTED_TEXT)
+    # Subtle title
+    ax.text(
+        0.5, 1.02,
+        "CL 2024/25 ligová fáze · útok vs obrana",
+        transform=ax.transAxes, ha="center", va="bottom",
+        fontsize=9, color=MUTED_TEXT, style="italic",
+    )
+
+    fig.tight_layout()
+    buf = io.StringIO()
+    fig.savefig(buf, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return buf.getvalue().split("?>", 1)[-1].lstrip()
+
+
 # ---------------------------------------------------------------------------
 # Report context assembly
 # ---------------------------------------------------------------------------
@@ -238,6 +326,7 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
     trajectory = _try_read(processed_dir / "atlas_trajectory.parquet")
     scout_matches = _try_read(processed_dir / "scout_matches.parquet")
     imputer_metrics = _try_read_json(processed_dir / "atlas_imputer_metrics.json")
+    discriminators = _try_read(processed_dir / "cl_discriminators.parquet")
 
     # Loadings frame coming from parquet has metric as a column, not index;
     # set the index for template lookups.
@@ -289,6 +378,19 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
             )
         atlas_svg = render_atlas_svg(coords, loadings, focus_team=SPARTA_KEY)
 
+    # Discriminator chart + analysis hook for the exec summary
+    discriminator_svg = ""
+    top_discriminators: list[dict] = []
+    if not discriminators.empty and not features.empty:
+        # Annotate features with outcome group for the chart
+        from sparta_european_context.outcome_analysis import (
+            annotate_features, describe_top_discriminators, load_outcomes,
+        )
+        positions, cutoff = load_outcomes()
+        annotated = annotate_features(features, positions, cutoff)
+        discriminator_svg = render_discriminator_svg(annotated)
+        top_discriminators = describe_top_discriminators(discriminators, n=3)
+
     return {
         "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="minutes"),
         "season": "2024/25",
@@ -313,6 +415,9 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
         "scout_profiles": _scout_profile_groups(scout_matches),
         "trajectory": trajectory.to_dict("records") if not trajectory.empty else [],
         "accent_color": ACCENT_COLOR,
+        "discriminator_svg": discriminator_svg,
+        "top_discriminators": top_discriminators,
+        "discriminators_full": discriminators.to_dict("records") if not discriminators.empty else [],
     }
 
 
