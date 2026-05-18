@@ -624,11 +624,22 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
         "season": "2024/25",
         "sparta_key": SPARTA_KEY,
         "n_clubs": int(coords["display_name"].nunique()) if not coords.empty else 0,
-        "n_understat_measured": int(
-            (features["has_understat"]).sum()
-        ) if not features.empty and "has_understat" in features.columns else 0,
-        "n_imputed": int((~features["has_understat"]).sum())
-            if not features.empty and "has_understat" in features.columns else 0,
+        "n_understat_measured_clubs": int(
+            features.loc[features["has_understat"], "display_name"].nunique()
+        ) if not features.empty
+              and "has_understat" in features.columns
+              and "display_name" in features.columns
+            else 0,
+        # n_imputed_clubs counts distinct clubs (not feature rows). The
+        # features parquet has one row per club-season (~6 seasons each for
+        # trajectory); using row count made the prose render as
+        # "Pro 168 klubů ze 39", which is mathematically impossible.
+        "n_imputed_clubs": int(
+            features.loc[~features["has_understat"], "display_name"].nunique()
+        ) if not features.empty
+              and "has_understat" in features.columns
+              and "display_name" in features.columns
+            else 0,
         "atlas_svg": atlas_svg,
         "sparta_cluster_id": sparta_cluster_id,
         "sparta_cluster_label": sparta_cluster_label,

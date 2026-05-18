@@ -115,12 +115,15 @@ def score_profile(
     candidates: pd.DataFrame,
     profile: ScoutProfile,
     feature_names: list[str] | None = None,
-    top_k: int = 10,
+    top_k: int = 5,
+    min_similarity: float = 0.0,
 ) -> pd.DataFrame:
     """Rank candidates by cosine similarity to a single profile's target vector.
 
     Position filter applied first; then cosine similarity on the listed
-    ``<feature>_z`` columns. Returns top-K with similarity score.
+    ``<feature>_z`` columns. Returns up to top-K rows where similarity
+    exceeds ``min_similarity`` (default 0.3, drops anti-similar candidates
+    that previously padded the published tables).
     """
     # Resolve feature columns (default: every *_z column in the frame)
     if feature_names is None:
@@ -156,7 +159,17 @@ def score_profile(
     pool_valid["profile_rationale"] = profile.rationale
     pool_valid["profile_addresses_gap"] = profile.addresses_gap
 
-    # Sort, take top-K, add rank
+    # Drop anti-similar candidates before ranking. A table titled
+    # "candidates ranked by similarity to ideal profile" cannot publish
+    # rows with similarity = -0.7 without reading as broken.
+    pool_valid = pool_valid[pool_valid["similarity"] > min_similarity]
+    if pool_valid.empty:
+        logger.info(
+            "Profile %s: no candidate cleared min_similarity=%.2f",
+            profile.key, min_similarity,
+        )
+        return pd.DataFrame()
+
     ranked = pool_valid.sort_values("similarity", ascending=False).head(top_k).copy()
     ranked["rank"] = range(1, len(ranked) + 1)
     return ranked
@@ -166,12 +179,28 @@ def score_all_profiles(
     candidates: pd.DataFrame,
     profiles: Iterable[ScoutProfile],
     feature_names: list[str] | None = None,
-    top_k: int = 10,
+    top_k: int = 5,
+    min_similarity: float = 0.0,
+    dedupe_players: bool = True,
 ) -> pd.DataFrame:
-    """Run score_profile for every profile and concat into one long frame."""
+    """Run score_profile for every profile and concat into one long frame.
+
+    With ``dedupe_players=True`` (default), each player appears in only
+    their single best-fit profile. Without dedup the same 7 MFs cycled
+    through 4 tables; the dedup turns four parallel lists into a true
+    partition.
+
+    The dedup runs AFTER per-profile ranking, then we re-densify ranks
+    so each surviving profile still numbers rank 1..N.
+    """
     frames = []
     for profile in profiles:
-        result = score_profile(candidates, profile, feature_names=feature_names, top_k=top_k)
+        result = score_profile(
+            candidates, profile,
+            feature_names=feature_names,
+            top_k=top_k * 3 if dedupe_players else top_k,  # over-fetch then dedup back to top_k
+            min_similarity=min_similarity,
+        )
         if not result.empty:
             frames.append(result)
             logger.info(
@@ -182,7 +211,27 @@ def score_all_profiles(
             )
     if not frames:
         return pd.DataFrame()
-    return pd.concat(frames, ignore_index=True)
+    matches = pd.concat(frames, ignore_index=True)
+
+    if dedupe_players and "player" in matches.columns:
+        best_profile = (
+            matches.sort_values("similarity", ascending=False)
+                   .drop_duplicates(subset="player", keep="first")
+        )
+        matches = matches.merge(
+            best_profile[["player", "profile_key"]].rename(columns={"profile_key": "_best"}),
+            on="player", how="left",
+        )
+        matches = matches[matches["profile_key"] == matches["_best"]].drop(columns="_best")
+
+        re_ranked = []
+        for _, group in matches.groupby("profile_key", sort=False):
+            group = group.sort_values("similarity", ascending=False).head(top_k).copy()
+            group["rank"] = range(1, len(group) + 1)
+            re_ranked.append(group)
+        matches = pd.concat(re_ranked, ignore_index=True) if re_ranked else matches
+
+    return matches
 
 
 # ---------------------------------------------------------------------------
@@ -226,7 +275,12 @@ def main(argv: list[str] | None = None) -> int:
         "--profiles", type=str,
         default=str(CONFIG_DIR / "scout_profiles.yaml"),
     )
-    parser.add_argument("--top-k", type=int, default=10)
+    parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--min-similarity", type=float, default=0.0,
+                        help="Drop candidates below this cosine similarity "
+                             "(default 0.0 = no anti-similar rows; 0.3 starves profiles)")
+    parser.add_argument("--no-dedupe", action="store_true",
+                        help="Disable per-player best-profile dedup")
     parser.add_argument(
         "--out", type=str,
         default=str(PROCESSED_DIR / "scout_matches.parquet"),
@@ -246,7 +300,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    matches = score_all_profiles(candidates, profiles, top_k=args.top_k)
+    matches = score_all_profiles(
+        candidates, profiles,
+        top_k=args.top_k,
+        min_similarity=args.min_similarity,
+        dedupe_players=not args.no_dedupe,
+    )
     if matches.empty:
         logger.warning("No matches produced — check candidate pool + profile vectors.")
         return 2

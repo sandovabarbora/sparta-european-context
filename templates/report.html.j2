@@ -445,15 +445,15 @@ section[id] { scroll-margin-top: 1rem; }
     metodologická</strong>, a má dvě roviny:
   </p>
   <p>
-    <strong>1. Calibration mirror.</strong> Postavila jsem rámec, který
+    <strong>1. Kalibrační zrcadlo.</strong> Postavila jsem rámec, který
     mapuje libovolný klub na 8 stylových metrikách proti evropské
     konkurenci. Když ho aplikujete na Vaše interní data (tracking, event,
     fitness, opposition-specific), rozdíl mezi mým výstupem a Vaším
-    KVANTIFIKUJE hodnotu Vaší interní datové infrastruktury. Měřitelně,
+    kvantifikuje hodnotu Vaší interní datové infrastruktury. Měřitelně,
     ne tušeně.
   </p>
   <p>
-    <strong>2. Public-data limits.</strong> Nejlepší specifikace
+    <strong>2. Limity veřejných dat.</strong> Nejlepší specifikace
     predikčního modelu na CL ligovou fázi 2024/25 dosáhne při LOO-CV
     AUC 0,68; samotný stylový model 0,48 s permutačním p = 0,94. To je
     <strong class="accent">strop, ke kterému se každý outsider s veřejnými
@@ -470,7 +470,7 @@ section[id] { scroll-margin-top: 1rem; }
 
   <p style="margin-top:1.4rem;">
     Pokud by Vás nebo Vašeho analytika zajímala metodika podrobněji nebo
-    diskuse o tom, jak ji aplikovat na Vaše interní data, rád se sejdeme.
+    diskuse o tom, jak ji aplikovat na Vaše interní data, ráda se sejdeme.
     Pokud ne, analýza zůstává veřejně dostupná
     (MIT licence) a všechna data + kód jsou v <a href="https://github.com/sandovabarbora/sparta-european-context" style="color:var(--bg);">repozitáři</a>.
   </p>
@@ -696,11 +696,11 @@ section[id] { scroll-margin-top: 1rem; }
       ani interními scouting reporty, to vše je v rukách klubu a má
       nesrovnatelně vyšší informační hodnotu pro rozhodnutí.
     </li>
-    {% if n_imputed %}
+    {% if n_imputed_clubs %}
     <li>
-      <strong>Datové omezení:</strong> {{ n_understat_measured }} klubů z {{ n_clubs }}
+      <strong>Datové omezení:</strong> {{ n_understat_measured_clubs }} klubů z {{ n_clubs }}
       má přímo měřené xG (Big-5 ligy přes Understat); zbylých
-      {{ n_imputed }} včetně Sparty má xG / pressing
+      {{ n_imputed_clubs }} včetně Sparty má xG / pressing
       <em>modelově odhadnuté</em> z FBref základních statistik (R² Ridge
       pro xG = 0,88 na 5-fold CV). Pozice Sparty na Atlasu je tedy
       <strong>směrová, ne definitivní</strong>. Klíčový závěr (defenzivní
@@ -998,7 +998,7 @@ section[id] { scroll-margin-top: 1rem; }
   </p>
   <ul class="tldr-bullets">
     <li><strong>cards_per90 +33 %</strong> (Sparta 2,31 vs adv ⌀ 1,75),
-      hypotéza: defenzivní rozpad nutí ke spěšným fauleům</li>
+      hypotéza: defenzivní rozpad nutí ke spěšným faulům</li>
     <li><strong>xga_per90 +8 %</strong> (Sparta 1,21 vs adv ⌀ 1,12),
       permisivnější obrana než postupující kluby</li>
     <li><strong>sot_pct −4 % a xg_per90 −10 %</strong> (Sparta 34,5 vs 35,9;
@@ -1083,7 +1083,7 @@ section[id] { scroll-margin-top: 1rem; }
   závěry.</p>
 
   <p><strong>Hybridní vektor s imputací.</strong>
-  Pro {{ n_imputed }} klubů ze {{ n_clubs }} (mimo Big-5 ligy) jsou
+  Pro {{ n_imputed_clubs }} klubů ze {{ n_clubs }} (mimo Big-5 ligy) jsou
   klíčové metriky (xG, xGA, press_intensity) <em>modelové odhady</em>
   z FBref základních statistik, ne přímá měření. Sparta patří mezi tyto
   kluby, její pozice na mapě je <strong>směrová, ne definitivní</strong>.
@@ -1128,7 +1128,7 @@ section[id] { scroll-margin-top: 1rem; }
       <tr>
         <td><a href="https://fbref.com/">FBref</a> přes <span class="code">soccerdata</span></td>
         <td>Sezónní statistiky klubů a hráčů (basic)</td>
-        <td>FBref ToS, neclekomerční</td>
+        <td>FBref ToS, nekomerční</td>
       </tr>
       <tr>
         <td><a href="https://understat.com/">Understat</a></td>

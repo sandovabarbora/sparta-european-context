@@ -164,7 +164,10 @@ def test_score_profile_returns_top_k() -> None:
         rationale="",
         target_vector={"goals_per90": 1.5, "shots_per90": 1.5, "sot_pct": 1.0},
     )
-    matches = score_profile(z, profile, top_k=5)
+    # min_similarity=-1.0 disables the anti-similar filter — random synthetic
+    # data won't reliably clear sim>0 so the raw top-K contract is what we
+    # actually want to test here.
+    matches = score_profile(z, profile, top_k=5, min_similarity=-1.0)
     assert len(matches) == 5
     # Only FW candidates
     assert (matches["position_group"] == "FW").all()
@@ -182,6 +185,8 @@ def test_score_all_profiles_concatenates() -> None:
         ScoutProfile("a", "A", ("FW",), "", {"goals_per90": 1.0}),
         ScoutProfile("b", "B", ("MF",), "", {"assists_per90": 1.0}),
     ]
-    all_matches = score_all_profiles(z, profiles, top_k=3)
+    all_matches = score_all_profiles(
+        z, profiles, top_k=3, min_similarity=-1.0, dedupe_players=False,
+    )
     assert len(all_matches) == 6  # 2 profiles × 3 candidates
     assert set(all_matches["profile_key"].unique()) == {"a", "b"}

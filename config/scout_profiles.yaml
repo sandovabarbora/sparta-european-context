@@ -40,10 +40,10 @@ profiles:
     position_filter: ["MF"]
     addresses_gap: "cards_per90 (Sparta +33 % nad advancer mean)"
     rationale: |
-      Sparta dostává 2,31 karty/90 min — o 33 % více než průměr
+      Sparta dostává 2,31 karty/90 min, o 33 % více než průměr
       postupujících CL klubů (1,75). To je největší jednoduchá metrika,
       na které Sparta vyčnívá v negativním směru. Hypotéza: defenzivní
-      rozpad nutí MF/DF ke spěšným fauleům. Profil cílí na DM/CM hráče
+      rozpad nutí MF/DF ke spěšným faulům. Profil cílí na DM/CM hráče
       s low cards (disciplinovanost) + low fouls (positional, ne
       desperate) + high minutes (trustworthy starter). Pokud Sparta
       přivede takového typu hráče, řetězec "rozpad → faul → karta →
@@ -60,7 +60,7 @@ profiles:
     position_filter: ["DF"]
     addresses_gap: "xga_per90 (Sparta +8 % nad advancer mean)"
     rationale: |
-      Sparta inkasuje xGA 1,21/90 — o 8 % více než průměr postupujících
+      Sparta inkasuje xGA 1,21/90, o 8 % více než průměr postupujících
       (1,12). Mezera není dramatická ale směrově konzistentní. Public
       proxy pro "structural CB ne desperate CB": low cards (nereaguje
       hrubě), low fouls (positional anticipation > recovery tackles),
@@ -80,7 +80,7 @@ profiles:
     addresses_gap: "sot_pct + xg_per90 (Sparta −4 % a −10 % vs adv mean)"
     rationale: |
       Sparta má nejvyšší shots/90 (16,09) ve svém klastru, ale SoT% pouze
-      34,5 — pod oběma průměry (advancer 35,9, eliminated 35,9). To
+      34,5, pod oběma průměry (advancer 35,9, eliminated 35,9). To
       znamená: hodně střel jde mimo nebo blokované. Hypotéza: tlak na
       střelu je vyvolán turnoverem (špatné držení) → vynucené dlouhé
       střely → low conversion. Profil cílí hráče s clinical finishing
@@ -92,22 +92,8 @@ profiles:
       shots_per90: 0.3
       assists_per90: 0.5
 
-  # ===== #4 — Appendix: original generic attacking profile (no gap) ==========
-  # Sparta is ABOVE advancer mean on shots/90 — adding more shot volume
-  # is not the bottleneck. Kept as comparison case for analyst review.
-  - key: direct_runner_10_appendix
-    display_name: "Direct-running 10 (doplňková šablona — NE gap-driven)"
-    position_filter: ["FW", "MF"]
-    addresses_gap: "ŽÁDNÝ identifikovaný — Sparta je v shots/90 nad advancer ⌀"
-    rationale: |
-      ZACHOVÁNO PRO POROVNÁNÍ. Generický šablonový profil ze briefu §5.2.
-      Necílí konkrétní gap Sparty — Sparta v útočném objemu (shots/90 =
-      16,09) překračuje průměr postupujících (15,59). Tento profil by
-      přidal "víc toho samého" místo zalepení skutečné mezery. Slouží
-      analytikovi jako srovnání: kandidáti zde mají dobrá čísla, ale
-      neoddávají Sparta-specific value-add.
-    target_vector:
-      goals_per90: 1.6
-      shots_per90: 1.4
-      sot_pct: 1.0
-      assists_per90: 0.3
+  # Removed 2026-05-18: the "Direct-running 10 appendix" profile was
+  # explicitly labelled "NE gap-driven" in its own display_name. Per
+  # critique P2, keeping it published muddied the cone (a candidate-list
+  # that the report itself says doesn't target any Sparta gap is filler,
+  # not insight). The 3 gap-tied profiles above stand on their own.
