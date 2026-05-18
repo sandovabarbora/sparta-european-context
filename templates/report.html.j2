@@ -7,26 +7,31 @@
 <meta name="description" content="Metodologická pozice Sparty Praha mezi evropskými kluby na základě veřejných dat. Sezona {{ season }}.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
-  /* Warm cream paper palette in OKLCH, neutrals tinted toward 70° hue,
-     low chroma so background reads as paper not "colored". */
-  --bg:           oklch(98%  0.012 70);   /* warm cream */
-  --bg-warm:      oklch(96%  0.018 65);   /* slightly deeper paper, for accents */
-  --ink:          oklch(22%  0.018 50);   /* warm dark ink, not pure charcoal */
-  --ink-soft:     oklch(35%  0.015 50);
-  --muted:        oklch(48%  0.012 55);
-  --faint:        oklch(72%  0.014 60);   /* hairline borders, dividers */
-  --rule:         oklch(85%  0.013 65);   /* visible rules under headings */
-  --accent:       oklch(50%  0.155 28);   /* warm Sparta-red, ~6° warmer */
-  --accent-soft:  oklch(94%  0.045 30);   /* very pale accent wash */
-  --accent-deep:  oklch(38%  0.150 25);   /* deep, for emphasis text */
+  /* AC Sparta Praha brand palette. Committed strategy: red is load-bearing,
+     not decorative. White paper, near-black text, full-saturation accent.
+     OKLCH source-of-truth; hex below for sRGB-only consumers. */
+  --bg:           #ffffff;                /* paper white */
+  --bg-soft:      oklch(96.5% 0.003 30);  /* faint warm grey wash */
+  --bg-dark:      oklch(15%   0.008 30);  /* near-black, used in jersey-plate */
+  --ink:          oklch(18%   0.005 30);  /* near-black with whisper of warm */
+  --ink-soft:     oklch(32%   0.005 30);
+  --muted:        oklch(50%   0.004 30);
+  --faint:        oklch(78%   0.006 30);  /* hairline borders */
+  --rule:         oklch(86%   0.005 30);  /* visible rules */
+  --accent:       oklch(54%   0.20 26);   /* Sparta red #c0202b */
+  --accent-deep:  oklch(42%   0.18 25);   /* Sparta red darker */
+  --accent-bright: oklch(58%  0.22 26);   /* hover/active brightness */
+  --accent-soft:  oklch(95%   0.06 28);   /* very pale red wash */
+  --accent-ink:   #c0202b;                /* explicit sRGB for SVG/charts */
+  --accent-ink-deep: #8c171f;
 
-  --maxw:   38rem;                        /* ~608px, long-form column */
-  --maxw-wide: 48rem;                     /* tables + charts get a bit more */
-  --serif:  "EB Garamond", "Adobe Garamond Pro", "Garamond", Charter, "Iowan Old Style", serif;
-  --sans:   "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --maxw:   40rem;                        /* slightly wider for sans body */
+  --maxw-wide: 52rem;
+  --display: "Oswald", "Roboto Condensed", Impact, Helvetica, sans-serif;
+  --sans:   "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;
   --mono:   "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Vertical rhythm */
@@ -43,10 +48,10 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 18px;
-  line-height: 1.65;
-  font-feature-settings: "kern" 1, "liga" 1, "onum" 1;  /* old-style numerals */
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  font-feature-settings: "kern" 1, "liga" 1, "tnum" 0;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -65,168 +70,187 @@ article { max-width: var(--maxw); }
 
 /* ─── Typography ─────────────────────────────────────────────────────── */
 h1, h2, h3, h4 {
-  font-family: var(--serif);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.005em;
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
   color: var(--ink);
+  text-transform: uppercase;
 }
 h1 {
-  font-size: clamp(2rem, 5vw, 2.85rem);
-  font-weight: 500;
-  margin: 0 0 0.6rem;
-  letter-spacing: -0.018em;
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+  letter-spacing: 0.005em;
+  line-height: 0.98;
 }
 h2 {
-  font-size: clamp(1.45rem, 3vw, 1.85rem);
-  font-weight: 500;
+  font-size: clamp(1.6rem, 3.5vw, 2.15rem);
+  font-weight: 600;
   margin: var(--space-5) 0 var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--rule);
+  border-top: 4px solid var(--ink);
+  letter-spacing: 0.02em;
 }
 h3 {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 500;
-  font-style: italic;
   margin: var(--space-4) 0 var(--space-1);
-  color: var(--ink-soft);
+  color: var(--ink);
+  letter-spacing: 0.02em;
 }
 h4 {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 600;
   font-family: var(--sans);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
   margin: var(--space-3) 0 var(--space-1);
 }
 
 p {
   margin: var(--space-1) 0 var(--space-2);
-  font-family: var(--serif);
+  font-family: var(--sans);
 }
-p, li {
-  /* Body type uses old-style figures for warmth in prose; tables override */
-  font-variant-numeric: oldstyle-nums;
-}
-strong { font-weight: 600; }
+strong { font-weight: 600; color: var(--ink); }
 em { font-style: italic; }
 
-.accent { color: var(--accent-deep); }
+.accent { color: var(--accent-ink); font-weight: 600; }
 
 /* ─── Header / byline ────────────────────────────────────────────────── */
 header.intro {
   margin-bottom: var(--space-5);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 4px solid var(--ink);
 }
 .eyebrow {
+  display: inline-block;
   font-family: var(--sans);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-  margin: 0 0 var(--space-2);
+  letter-spacing: 0.16em;
+  color: var(--bg);
+  background: var(--accent-ink);
+  padding: 0.3rem 0.7rem 0.25rem;
+  margin: 0 0 var(--space-3);
 }
 .subtitle {
-  font-style: italic;
-  font-size: 1.15rem;
+  font-family: var(--sans);
+  font-size: 1.2rem;
   color: var(--ink-soft);
-  margin: 0 0 var(--space-2);
+  margin: var(--space-2) 0 var(--space-2);
   font-weight: 400;
+  line-height: 1.4;
+  max-width: 36em;
 }
 .byline {
   display: flex;
-  gap: 0.6rem 1.4rem;
+  gap: 0.5rem 1.5rem;
   flex-wrap: wrap;
-  font-family: var(--sans);
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-top: var(--space-2);
-  font-variant-numeric: lining-nums;
-}
-.byline strong { color: var(--ink-soft); font-weight: 600; }
-.byline a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
-.byline a:hover { border-bottom-color: var(--accent); }
-.toc {
   font-family: var(--sans);
   font-size: 0.8rem;
   color: var(--muted);
   margin-top: var(--space-2);
-  line-height: 1.9;
+  font-variant-numeric: lining-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.byline strong { color: var(--ink); font-weight: 700; }
+.byline a { color: var(--accent-ink); text-decoration: none; font-weight: 600; }
+.byline a:hover { color: var(--accent-ink-deep); border-bottom: 2px solid var(--accent-ink); }
+.toc {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: var(--space-3);
+  line-height: 2;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
 }
 .toc a {
-  color: var(--muted);
+  color: var(--ink-soft);
   text-decoration: none;
-  border-bottom: 1px dotted var(--faint);
-  padding-bottom: 1px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--rule);
 }
-.toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.toc a:hover { color: var(--accent-ink); border-bottom-color: var(--accent-ink); }
 
-/* ─── Director letter, opening salvo ────────────────────────────────── */
+/* ─── Director: sport-card opening ───────────────────────────────────── */
 .director {
   margin: var(--space-4) 0 var(--space-5);
-  padding-left: clamp(0.8rem, 2vw, 1.5rem);
-  border-left: 2px solid var(--accent);
-  /* Slight indent on right keeps the asymmetric, hand-laid feel */
+  background: var(--bg-dark);
+  color: var(--bg);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  /* Thick red top rule — sport-magazine headline treatment.
+     Honors impeccable's ban on side-stripe borders (>1px) by going
+     full-width top instead. */
+  border-top: 6px solid var(--accent-ink);
 }
 .director .stamp {
+  display: inline-block;
   font-family: var(--sans);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-  margin: 0 0 var(--space-2);
+  letter-spacing: 0.16em;
+  color: var(--bg);
+  background: var(--accent-ink);
+  padding: 0.3rem 0.7rem 0.25rem;
+  margin: 0 0 var(--space-3);
 }
 .director h2 {
-  font-family: var(--serif);
-  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
-  font-weight: 500;
-  font-style: italic;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  font-weight: 700;
+  font-style: normal;
+  text-transform: uppercase;
   margin: 0 0 var(--space-2);
   padding: 0;
   border: none;
-  color: var(--accent-deep);
-  letter-spacing: -0.01em;
+  color: var(--bg);
+  letter-spacing: 0.01em;
+  line-height: 1.05;
 }
 .director p {
-  font-size: 1.08rem;
+  font-family: var(--sans);
+  font-size: 1.05rem;
   line-height: 1.65;
   margin: var(--space-1) 0 var(--space-2);
+  color: oklch(92% 0.005 30);
 }
-.director p:first-of-type::first-letter {
-  /* Subtle drop cap, NOT a magazine treatment */
-  font-size: 1.15em;
-  font-weight: 600;
+.director p strong, .director p .accent {
+  color: var(--bg);
+  font-weight: 700;
 }
+.director a { color: var(--accent-bright); font-weight: 600; }
+.director em { color: oklch(85% 0.01 30); }
 
-/* ─── 3-min context, quieter framing ────────────────────────────────── */
+/* ─── 3-min context ──────────────────────────────────────────────────── */
 .exec { margin: var(--space-3) 0 var(--space-4); }
 .exec > h2 {
   margin-top: 0;
   padding-top: 0;
-  border-top: none;
-}
-.exec > h2::before {
-  content: "·  ";
-  color: var(--accent);
-  margin-right: 0.1rem;
+  border-top: 4px solid var(--accent-ink);
+  padding-top: var(--space-3);
 }
 
-/* ─── Atlas / chart blocks ───────────────────────────────────────────── */
+/* ─── Atlas / chart blocks — sport-card with sharp edges ─────────────── */
 .atlas-wrap {
   margin: var(--space-3) 0;
-  background: var(--bg-warm);
-  border: 1px solid var(--faint);
-  padding: clamp(0.5rem, 1.5vw, 1.25rem);
-  border-radius: 2px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
 }
 .atlas-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 .atlas-wrap + p[style*="italic"] {
-  margin-top: -0.4rem;
-  padding: 0 clamp(0.5rem, 2vw, 1.5rem);
+  margin-top: var(--space-1);
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 0.85rem;
 }
 
 /* ─── Lists ──────────────────────────────────────────────────────────── */
@@ -241,14 +265,18 @@ header.intro {
   margin: var(--space-2) 0;
   line-height: 1.6;
 }
+.tldr-bullets li {
+  font-family: var(--sans);
+}
 .tldr-bullets li::before {
+  /* Bold red square marker, jersey-stripe energy */
   content: "";
   position: absolute;
-  left: 0.25rem;
-  top: 0.85em;
-  width: 0.5rem;
-  height: 1px;
-  background: var(--accent);
+  left: 0;
+  top: 0.55em;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent-ink);
 }
 
 /* ─── Tables (dense, sans-serif, tabular figures) ────────────────────── */
@@ -262,68 +290,88 @@ table {
 }
 thead th {
   text-align: left;
+  font-family: var(--display);
   font-weight: 600;
-  border-bottom: 1.5px solid var(--ink);
-  padding: 0.5rem 0.7rem;
-  font-size: 0.72rem;
+  border-bottom: 3px solid var(--ink);
+  padding: 0.6rem 0.7rem 0.4rem;
+  font-size: 0.9rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  letter-spacing: 0.04em;
+  color: var(--ink);
 }
 tbody td {
-  padding: 0.55rem 0.7rem;
-  border-bottom: 1px solid var(--faint);
+  padding: 0.65rem 0.7rem;
+  border-bottom: 1px solid var(--rule);
   vertical-align: top;
   color: var(--ink);
 }
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover td { background: var(--bg-warm); }
+tbody tr:hover td { background: var(--bg-soft); }
 tbody td.num {
   text-align: right;
   font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
 }
 tbody tr.focus td {
-  color: var(--accent-deep);
-  font-weight: 600;
-  background: var(--accent-soft);
+  color: var(--bg);
+  font-weight: 700;
+  background: var(--accent-ink);
+  border-bottom-color: var(--accent-ink-deep);
 }
-tbody tr.focus:hover td { background: var(--accent-soft); }
+tbody tr.focus:hover td { background: var(--accent-ink-deep); }
+tbody tr.focus td code,
+tbody tr.focus td .code {
+  color: var(--bg);
+  background: var(--accent-ink-deep);
+  border-left-color: var(--bg);
+}
 
-/* ─── Code, inline labels ────────────────────────────────────────────── */
+/* ─── Code: subtle grey background, sport modular ────────────────────── */
 .code, code {
   font-family: var(--mono);
   font-size: 0.82em;
-  color: var(--ink-soft);
-  background: var(--bg-warm);
-  padding: 0.05rem 0.3rem;
-  border-radius: 2px;
+  color: var(--accent-ink);
+  background: var(--bg-soft);
+  padding: 0.1rem 0.4rem;
   font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
 }
 
-/* ─── Notes / asides, quiet, italic ─────────────────────────────────── */
+/* ─── Notes / asides: leading POZN. label, no side stripe ─────────────── */
 .note {
   margin: var(--space-2) 0;
-  padding: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  font-style: italic;
+  padding: var(--space-1) 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
   line-height: 1.55;
-  /* No left rule, already in the prose flow, the italic carries it */
+  font-family: var(--sans);
+  position: relative;
+  padding-left: 3.5rem;
 }
-.note strong { font-style: normal; color: var(--ink-soft); }
+.note::before {
+  content: "POZN.";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+}
+.note strong { color: var(--ink); font-weight: 700; }
 
-/* ─── Footer / colophon ──────────────────────────────────────────────── */
+/* ─── Footer ─────────────────────────────────────────────────────────── */
 footer {
   margin-top: var(--space-5);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--rule);
+  border-top: 4px solid var(--ink);
   font-family: var(--sans);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   color: var(--muted);
   font-variant-numeric: lining-nums;
 }
-footer a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
-footer a:hover { border-bottom-color: var(--accent); }
+footer a { color: var(--accent-ink); text-decoration: none; font-weight: 600; }
+footer a:hover { color: var(--accent-ink-deep); border-bottom: 2px solid var(--accent-ink); }
 
 /* ─── Section ids, anchor scroll margin ─────────────────────────────── */
 section[id] { scroll-margin-top: 1rem; }
@@ -492,11 +540,30 @@ section[id] { scroll-margin-top: 1rem; }
     fitness pod zátěží).
   </p>
 
+  {% if trajectory %}
+  <h3 style="margin-top:1.8rem;">Co se mění pod Priske 2.0 (2024/25 → 2025/26)</h3>
+  <p>
+    Sezona 2025/26 právě skončila; můžeme se podívat, jestli a kam se
+    Sparta stylem posunula. PCA základ z 2024/25 zůstává fixní, aby
+    "doprava" znamenala v obou letech totéž. Šipky níže ukazují posun
+    pro Spartu, Slavii, Plzeň a pět peer-tier komparátorů. Důležitý
+    caveat: posun jedné sezóny obsahuje i šum kádrových změn, losu a
+    formy, takže to čtěte jako <strong>směrový signál</strong>, ne jako
+    jednoznačnou diagnostiku trendu.
+  </p>
+  {% if trajectory_svg %}
+  <div class="atlas-wrap">
+    {{ trajectory_svg | safe }}
+  </div>
+  {% endif %}
+  {% endif %}
+
   <p style="font-size:0.95rem; color:var(--muted); margin-top:1rem;">
     Podrobná metodologie (přesnost modelu, intervaly nejistoty, permutační
-    test, specifikační varianty, kalibrace) je v sekci níže, <em>určená
-    pro analytický tým</em>. Detailní seznam scout kandidátů s odůvodněním
-    profilů a vazbou na konkrétní Spartin gap je ještě dál.
+    test, specifikační varianty, kalibrace, číselný přehled trajektorií)
+    je v sekci níže, <em>určená pro analytický tým</em>. Detailní seznam
+    scout kandidátů s odůvodněním profilů a vazbou na konkrétní Spartin
+    gap je ještě dál.
   </p>
 </section>
 
@@ -866,14 +933,33 @@ section[id] { scroll-margin-top: 1rem; }
 
   {% if trajectory %}
   <h3>Trajektorie 2024/25 → 2025/26</h3>
-  <p>Měření průběžné, interpretovat směrově, ne definitivně.</p>
+  <p>
+    Sezona 2025/26 právě skončila (květen 2026). Šipky na grafu níže
+    ukazují, kam se Sparta a sledované peer-tier kluby posunuly v PCA
+    prostoru proti sezoně předchozí, na stejných osách (PCA basis se
+    fixuje na 2024/25, takže "posun doprava" znamená totéž v obou letech).
+    Interpretovat <strong>směrově</strong>, ne definitivně: stylové
+    metriky se v rámci jedné sezóny pohybují i v důsledku změn kádru,
+    losu, soupeřů a chvilkové formy.
+  </p>
+  {% if trajectory_svg %}
+  <div class="atlas-wrap">
+    {{ trajectory_svg | safe }}
+  </div>
+  {% endif %}
+  <h4>Číselný přehled posunů</h4>
   <table>
     <thead>
-      <tr><th>Klub</th><th class="num">ΔPC1</th><th class="num">ΔPC2</th><th class="num">|posun|</th></tr>
+      <tr>
+        <th>Klub</th>
+        <th class="num">ΔPC1</th>
+        <th class="num">ΔPC2</th>
+        <th class="num">|posun|</th>
+      </tr>
     </thead>
     <tbody>
       {% for t in trajectory %}
-      <tr>
+      <tr {% if t.display_name == sparta_key %}class="focus"{% endif %}>
         <td>{{ t.display_name }}</td>
         <td class="num">{{ t.delta_pc1 | cz_num(2) }}</td>
         <td class="num">{{ t.delta_pc2 | cz_num(2) }}</td>
@@ -882,6 +968,13 @@ section[id] { scroll-margin-top: 1rem; }
       {% endfor %}
     </tbody>
   </table>
+  <p class="note">
+    PC1 a PC2 nejsou samostatné herní metriky, jsou to lineární kombinace
+    všech osmi vstupů (PCA loadings v tabulce nahoře). "Posun doprava
+    nahoře" znamená, že se klub posunul stylem směrem, který v 2024/25
+    odpovídal vyšším postupujícím klubům. Sparta pod Priske 2.0 = první
+    řádek tabulky (zvýrazněno).
+  </p>
   {% endif %}
 </section>
 

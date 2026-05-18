@@ -27,15 +27,19 @@ Jednostránkový analytický report, který:
 
 ## Brand Personality
 
-**Warm · personal · trustworthy.**
+**Sport-modern · institutional · decisive.** (Aktualizováno 2026-05-18 po explicitní volbě replikovat AC Sparta Praha brand identity.)
 
-Hlas autora je přítomný, ne neutrální. Text říká "naše analýza" a "doporučujeme", ne "the analysis suggests" — ale s sebevědomou pokorou, ne fanouškovským nadšením. Je to **dopis kolegy kolegovi**, ne deliverable z agentury. První osoba se použije tam, kde má smysl ("Pokud byste chtěl o metodice diskutovat, rád se sejdeme"), ale nezneužije se na ego show.
+Hlas autora zůstává osobní, ale vizuální register je posunut: report má **vypadat jako klubový analytický materiál**, ne jako esej kolegy kolegovi. Tisková vrstva, kde decisive sports register potkává methodologickou poctivost. Sparta brand referencuje `sparta.cz`: bold display sans, sytá Sparta-red `#c0202b`, white background, charcoal text, modulární uppercase nadpisy.
 
-Typografická volba: **friendly serif pro nadpisy** (Source Serif, Lora, Newsreader — NE Times, NE Georgia "neutrální default"). Body sans-serif nebo humanistický sans (Inter, Source Sans). Tato kombinace nese editorial váhu bez akademického chladu.
+Tento výběr vědomě překračuje původní anti-referenci "fan blog / sports media". Ospravedlnění: cílový čtenář (Rosický) sídlí uvnitř té vizuální kultury každý den. Klubový vizuál mu signalizuje "tohle bylo postaveno s respektem k vašemu prostředí", zatímco editorial-warm by mohlo působit jako vnější komentář.
 
-Color: **teplé neutrály**, ne stark white/charcoal. Background krémový/sepia. Akcent zůstává sparta-červená `#a8323c`, ale použitá restraintně. Inkousty mírně teplé (nenulová chroma směrem k oranžové).
+Typografická volba: **Oswald** pro display nadpisy (kondenzovaný sport sans, NOT na impeccable reflex-reject), **Source Sans 3** pro body. Drop EB Garamond (předchozí editorial pivot). Mono zůstává JetBrains.
 
-Whitespace: **velkorysý**. Reader-friendly column width (max 65ch). Sekce mají dostatek pauzy.
+Color: **white background, near-black ink, syté Sparta-red akcentní pole** (button-level, ne pouze underline). Commited color strategy per impeccable: red carries ~25-40% surface coverage v hero blocích (director, focus rows, h2 underlines, sectional dividers).
+
+Layout: **sport-card modular** s ostrými hranami (border-radius minimální), bold-uppercase labels, jersey-stripe accents na hero blocích. Reader column max-w 40rem (slightly wider for sans body).
+
+Whitespace: pevně rytmovaný spacing scale (1 → 2 → 1.75 → 2.75 → 4.5 rem). Méně "breathing room", víc "tight typography rhythm".
 
 ## Anti-references
 
@@ -43,21 +47,29 @@ Whitespace: **velkorysý**. Reader-friendly column width (max 65ch). Sekce mají
 
 Co se musí vyhnout:
 - Gradient backgrounds (žádné purple-to-blue corporate hero)
-- Emoji bullets ("🎯 Key insight", "📊 Findings") — ŽÁDNÉ emoji v textu
+- Emoji bullets ("🎯 Key insight", "📊 Findings"), ŽÁDNÉ emoji v textu
 - "Excited to share..." style openings
 - "Trusted by..." / testimonials carousel
 - Hero metric blok s velkým číslem a "growth!" tagem
-- Cards-everywhere syndrom
 - Stock photos smějících se lidí
 - "Get in touch!" CTAs s gradient button
 - LinkedIn-style "I'm pleased to announce" jazyk
 
 **Také vyhnout:**
-- Academic paper feeling (Times New Roman, justify text, abstract upfront, dense bibliography) — máme rigor, ale ne akademický register
+- Academic paper feeling (Times New Roman, justify text, abstract upfront, dense bibliography), máme rigor, ale ne akademický register
 - Generic data dashboard (Plotly default modrýžlutý palette, hover popups, sidebar filtry, treemap chart-junk)
-- Fan blog (klubové barvy do fáze fanouškovského kostýmu, emocionální claims místo evidence)
-- Tech-cool dark mode (žádné #0a0a0a backgrounds s neon green hover states)
+- ~~Fan blog~~ (klubové barvy zůstávají, viz pivot 2026-05-18; emocionální claims místo evidence se ale stále vyhýbáme)
+- Tech-cool dark mode kompletně (jen director hero block je dark, zbytek light)
 - SaaS-feature-grid layout (3 identické cards "Atlas / Scout / Methodology" s ikonkami)
+
+**Per impeccable shared design law: ABSOLUTNÍ ZÁKAZ:**
+- Side-stripe borders > 1px (`border-left: 3px ...` jako accent na card / note / callout — vyřešeno full top-borders, leading markers, background fills)
+- Gradient text (`background-clip: text` na gradient)
+- Glassmorphism default
+- Hero-metric template (big number + small label + supporting stats)
+- Identical card grids
+- Modal as first thought
+- Em dashes v copy (žádné `—`; používáme čárky, dvojtečky, středníky, tečky, závorky)
 
 ## Design Principles
 

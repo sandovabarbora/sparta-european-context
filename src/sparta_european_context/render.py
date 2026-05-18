@@ -44,27 +44,28 @@ logger = logging.getLogger(__name__)
 # the report to keep references consistent.
 SPARTA_KEY: str = "Sparta Praha"
 
-# Warm paper palette — matches templates/report.html.j2 OKLCH tokens
-# (cream bg, warm-ink text, sparta accent). Hex equivalents pre-computed
-# so matplotlib stays dependency-light (no colorspacious / colormath).
-BG_CREAM: str = "#faf6ec"            # ≈ oklch(98% 0.012 70)
-BG_PAPER: str = "#f4ecdc"            # ≈ oklch(96% 0.018 65)
-ACCENT_COLOR: str = "#a8323c"        # ≈ oklch(50% 0.155 28) — warm sparta-red
-ACCENT_DEEP: str = "#7d2329"         # ≈ oklch(38% 0.150 25)
-NEUTRAL_TEXT: str = "#2a221a"        # ≈ oklch(22% 0.018 50) — warm ink
-MUTED_TEXT: str = "#6b6055"          # ≈ oklch(48% 0.012 55)
-GRID_COLOR: str = "#dfd3bd"          # ≈ oklch(85% 0.013 65)
-# Cluster palette — desaturated warm tones, no high-saturation primaries.
-# Reads as a quiet sketchbook, not a Tableau dashboard.
+# AC Sparta Praha sport palette — matches templates/report.html.j2.
+# Committed strategy: Sparta-red is load-bearing, white paper, charcoal text.
+BG_CREAM: str = "#ffffff"            # paper white
+BG_PAPER: str = "#f5f4f2"            # ≈ oklch(96.5% 0.003 30) — wash
+ACCENT_COLOR: str = "#c0202b"        # AC Sparta Praha red
+ACCENT_DEEP: str = "#8c171f"         # darker for emphasis
+NEUTRAL_TEXT: str = "#1a1a1a"        # near-black ink
+MUTED_TEXT: str = "#666666"          # secondary text
+GRID_COLOR: str = "#d4d4d4"          # rules
+# Cluster palette — sport-modular, charcoal-led with Sparta red as the
+# focus channel. No pastels; saturated medium tones that read well on
+# white. Sparta still gets ACCENT_COLOR; clusters get desaturated
+# institutional tones.
 CLUSTER_PALETTE: tuple[str, ...] = (
-    "#6b8aa3",  # dust blue
-    "#7d9466",  # sage
-    "#b3893c",  # ochre
-    "#8a5a7c",  # mauve
-    "#a8543a",  # terracotta
-    "#5c7d7a",  # eucalyptus
-    "#94704a",  # walnut
-    "#88817a",  # warm grey
+    "#2c3e50",  # deep navy slate
+    "#1a5f44",  # forest
+    "#8b4d1a",  # umber
+    "#5a2c5a",  # deep plum
+    "#a8523a",  # rust
+    "#3c7280",  # steel blue
+    "#7d6435",  # dark olive
+    "#4a4a4a",  # dark grey
 )
 
 # Metric → Czech reader-friendly label. Used to translate auto-generated
@@ -313,6 +314,92 @@ def render_discriminator_svg(
     return buf.getvalue().split("?>", 1)[-1].lstrip()
 
 
+def render_trajectory_svg(
+    trajectory: pd.DataFrame,
+    focus_team: str = SPARTA_KEY,
+    width_in: float = 8.5,
+    height_in: float = 6.5,
+) -> str:
+    """Draw 2024/25 → 2025/26 movement arrows on the Atlas PCA basis.
+
+    One arrow per tracked club. Sparta highlighted in accent; other
+    tracked comparators in dust-blue. Start point as small open ring,
+    end as filled circle, body as tapered arrow.
+    Brief §4.6 emphasis: "directional, not definitive" — partial-season
+    caveat sits in the chart subtitle.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyArrowPatch
+
+    if trajectory.empty:
+        return ""
+
+    fig, ax = plt.subplots(figsize=(width_in, height_in), dpi=100)
+    fig.patch.set_facecolor(BG_PAPER)
+    ax.set_facecolor(BG_CREAM)
+
+    for _, row in trajectory.iterrows():
+        name = row.get("display_name") or row.get("team")
+        is_focus = name == focus_team
+        color = ACCENT_COLOR if is_focus else "#6b8aa3"
+        alpha = 1.0 if is_focus else 0.75
+        lw = 2.2 if is_focus else 1.4
+
+        arrow = FancyArrowPatch(
+            (row["pca_x_start"], row["pca_y_start"]),
+            (row["pca_x_end"], row["pca_y_end"]),
+            arrowstyle="-|>",
+            mutation_scale=14 if is_focus else 10,
+            color=color, alpha=alpha, linewidth=lw,
+            shrinkA=4, shrinkB=4,
+        )
+        ax.add_patch(arrow)
+
+        ax.scatter(
+            [row["pca_x_start"]], [row["pca_y_start"]],
+            s=40, facecolors=BG_CREAM, edgecolors=color,
+            linewidths=1.2, alpha=alpha, zorder=3,
+        )
+        ax.scatter(
+            [row["pca_x_end"]], [row["pca_y_end"]],
+            s=80 if is_focus else 50, color=color, edgecolors=BG_CREAM,
+            linewidths=0.8, alpha=alpha, zorder=4,
+        )
+        ax.annotate(
+            name,
+            (row["pca_x_end"], row["pca_y_end"]),
+            fontsize=10 if is_focus else 8,
+            color=ACCENT_DEEP if is_focus else NEUTRAL_TEXT,
+            weight="bold" if is_focus else "normal",
+            xytext=(8, 4), textcoords="offset points",
+            alpha=0.95 if is_focus else 0.8, zorder=5,
+        )
+
+    ax.axhline(0, color=GRID_COLOR, linewidth=0.6, alpha=0.7)
+    ax.axvline(0, color=GRID_COLOR, linewidth=0.6, alpha=0.7)
+    ax.set_xlabel("PC1 (osa zachovaná z 2024/25 modelu)",
+                  color=MUTED_TEXT, fontsize=9)
+    ax.set_ylabel("PC2 (osa zachovaná z 2024/25 modelu)",
+                  color=MUTED_TEXT, fontsize=9)
+    ax.tick_params(colors=MUTED_TEXT, labelsize=8)
+    for spine in ax.spines.values():
+        spine.set_edgecolor(GRID_COLOR)
+    ax.text(
+        0.5, 1.04,
+        "Trajektorie 2024/25 → 2025/26 · směrová, ne definitivní",
+        transform=ax.transAxes, ha="center", va="bottom",
+        fontsize=9, color=MUTED_TEXT, style="italic",
+    )
+
+    fig.tight_layout()
+    buf = io.StringIO()
+    fig.savefig(buf, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return buf.getvalue().split("?>", 1)[-1].lstrip()
+
+
 def render_predictor_svg(
     predictions: pd.DataFrame,
     focus_team: str = SPARTA_KEY,
@@ -547,6 +634,7 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
         "scout_matches": scout_matches.to_dict("records") if not scout_matches.empty else [],
         "scout_profiles": _scout_profile_groups(scout_matches),
         "trajectory": trajectory.to_dict("records") if not trajectory.empty else [],
+        "trajectory_svg": render_trajectory_svg(trajectory) if not trajectory.empty else "",
         "accent_color": ACCENT_COLOR,
         "discriminator_svg": discriminator_svg,
         "top_discriminators": top_discriminators,
