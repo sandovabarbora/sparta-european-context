@@ -423,6 +423,7 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
     discriminators = _try_read(processed_dir / "cl_discriminators.parquet")
     predictions = _try_read(processed_dir / "cl_predictions.parquet")
     predictor_diag = _try_read_json(processed_dir / "cl_predictor_diagnostics.json")
+    rigorous = _try_read_json(processed_dir / "cl_predictor_rigorous.json")
 
     # Loadings frame coming from parquet has metric as a column, not index;
     # set the index for template lookups.
@@ -543,6 +544,7 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
         "sparta_prediction": sparta_prediction,
         "model_wrong_clubs": model_wrong_clubs,
         "top_counterfactuals": top_counterfactuals,
+        "rigorous": rigorous,
     }
 
 

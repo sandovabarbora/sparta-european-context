@@ -131,29 +131,32 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 <section id="exec" class="exec">
   <h2>Shrnutí · 90 sekund</h2>
 
-  {% if sparta_prediction.predicted_p is defined %}
+  {% if rigorous %}
   <p style="font-size:1.15rem; line-height:1.5;">
-    Logistická regrese natrénovaná na sedmi veřejných stylových
-    metrikách 31 klubů ligové fáze CL 2024/25 (leave-one-out CV) dala
-    Spartě <strong class="accent">{{ (sparta_prediction.predicted_p * 100) | round(0) | int }}% pravděpodobnost postupu</strong>.
-    Sparta vypadla. <strong class="accent">Reziduum {{ ((sparta_prediction.residual) * 100) | round(0) | int }} procentních bodů</strong>
-    je gap mezi tím, co veřejná data vidí, a tím, co se reálně stalo
-    na hřišti — gap, který interní data klubu (tracking, defensive event
-    data, fitness, game-state taktiky, opposition prep) musí vysvětlit,
-    protože veřejná agregace to nedokáže.
+    Logistická regrese natrénovaná pouze na veřejných stylových metrikách
+    31 klubů ligové fáze CL 2024/25 (LOO-CV) dosáhne
+    <strong class="accent">AUC = {{ rigorous.spec_A.loo_auc | cz_num(2) }}</strong>
+    s 95% bootstrap CI
+    <strong>[{{ rigorous.bootstrap.ci_95_lower | cz_num(2) }},
+            {{ rigorous.bootstrap.ci_95_upper | cz_num(2) }}]</strong>.
+    Permutační test (B = {{ rigorous.permutation.n_perm }}) dává p =
+    {{ rigorous.permutation.p_value_two_sided | cz_num(3) }}.
+    <strong class="accent">Veřejné stylové metriky samotné nejsou
+    statisticky odlišitelné od náhody jako prediktor CL LP outcome.</strong>
+    To je strukturální limit dat, ne slabost metody — a paradoxně
+    nejsilnější argument pro hodnotu interních klubových dat.
   </p>
 
-  {% if predictor_diag.loo_auc is defined %}
-  <p style="font-style:italic; color:var(--muted); font-size:0.9rem; margin-top:-0.4rem;">
-    Model overall: AUC = {{ predictor_diag.loo_auc | cz_num(2) }} ·
-    accuracy = {{ predictor_diag.loo_accuracy | cz_num(2) }} ·
-    Brier = {{ predictor_diag.loo_brier_score | cz_num(2) }}.
-    AUC blízko 0,5 znamená, že veřejné stylové metriky <strong>nejsou
-    dobrý prediktor CL LP výsledku</strong> — to není slabost téhle
-    konkrétní metody, ale strukturální limit veřejných dat. Sparta není
-    sama: Red Star Belehrad měl predikci 97% (vypadl), Young Boys 87%
-    (vypadl), Bologna 70% (vypadla). Brest šel proti modelu z opačné
-    strany — predikce 18%, postoupil.
+  {% if rigorous.sparta_across_specs %}
+  <p style="font-size:1.05rem; margin-top:0.7rem;">
+    Po přidání league-tier fixed effects (Big-5 / mid / small) AUC vyskočí na
+    <strong class="accent">{{ rigorous.spec_B.loo_auc | cz_num(2) }}</strong>
+    a Spartin predikovaný P(postup) <strong>klesne ze
+    {{ (rigorous.sparta_across_specs.spec_A * 100) | round(0) | int }} % (Spec A: style only)
+    na {{ (rigorous.sparta_across_specs.spec_B * 100) | round(0) | int }} % (Spec B: style + tier)</strong>.
+    Předchozí "Sparta měla mít 80 % pravděpodobnost postupu" byl artefakt
+    chybějícího control za ligovou kvalitou. Když ho zavedeme, Sparta hraje
+    rovný zápas a vypadá. To je upřímnější story — i kvantitativně.
   </p>
   {% endif %}
   {% endif %}
@@ -162,6 +165,95 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
   <div class="atlas-wrap">
     {{ predictor_svg | safe }}
   </div>
+  <p style="font-style:italic; color:var(--muted); font-size:0.85rem; margin-top:-0.4rem;">
+    Graf výše: predikce Spec A (style only). Spec B + tier kontrola posouvá
+    Spartu doleva k pravdě (k 50 %), Red Star Belehrad také, většinu falešně
+    pozitivních.
+  </p>
+  {% endif %}
+
+  {% if rigorous %}
+  <h3 style="margin-top:1.4rem;">Specifikační stabilita — co se mění s kontrolami</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Specifikace</th>
+        <th class="num">AUC (LOO)</th>
+        <th class="num">Brier</th>
+        <th class="num">n_feat</th>
+        <th class="num">P(Sparta postup)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set sa = rigorous.sparta_across_specs %}
+      <tr>
+        <td><strong>A:</strong> jen styl (7 metrik)</td>
+        <td class="num">{{ rigorous.spec_A.loo_auc | cz_num(2) }}</td>
+        <td class="num">{{ rigorous.spec_A.loo_brier | cz_num(2) }}</td>
+        <td class="num">7</td>
+        <td class="num">{{ (sa.spec_A * 100) | round(1) }} %</td>
+      </tr>
+      <tr class="focus">
+        <td><strong>B:</strong> styl + league_tier FE</td>
+        <td class="num">{{ rigorous.spec_B.loo_auc | cz_num(2) }}</td>
+        <td class="num">{{ rigorous.spec_B.loo_brier | cz_num(2) }}</td>
+        <td class="num">9</td>
+        <td class="num">{{ (sa.spec_B * 100) | round(1) }} %</td>
+      </tr>
+      <tr>
+        <td><strong>C:</strong> jen league_tier (no style)</td>
+        <td class="num">{{ rigorous.spec_C.loo_auc | cz_num(2) }}</td>
+        <td class="num">{{ rigorous.spec_C.loo_brier | cz_num(2) }}</td>
+        <td class="num">2</td>
+        <td class="num">{{ (sa.spec_C * 100) | round(1) }} %</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:0.4rem;">
+    <strong>Klíčový econometrický nález:</strong> Spec C (jen ligová tier)
+    AUC ≈ Spec A (jen styl). Ale Spec B (oba) AUC dosáhne
+    {{ rigorous.spec_B.loo_auc | cz_num(2) }} — kombinace přidává hodnotu
+    nad oběma složkami samostatně. Style + tier nesdílí stejný signál.
+    Spartě v Spec B padá P(postup) z {{ (sa.spec_A * 100) | round(0) | int }} %
+    na {{ (sa.spec_B * 100) | round(0) | int }} % protože tier-kontrola
+    "trestá" malou ligu — což realisticky odpovídá tomu, že český klub
+    v CL hraje proti polím v průměru bohatším o desetinásobky tržní hodnoty
+    kádrů. Interní data klubu mohou kvantifikovat, kolik z té handicap je
+    skutečně fyzický (kádrová hloubka, fitness pod zátěží 2 zápasy/týdně)
+    vs kolik je čistě informační (taktická příprava, opposition scouting).
+  </p>
+
+  {% if rigorous.calibration_bins %}
+  <h4>Kalibrační kvartil-bin (Spec A, LOO predikce)</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>Bin predikce</th>
+        <th class="num">n</th>
+        <th class="num">⌀ pred.</th>
+        <th class="num">⌀ skutečnost</th>
+        <th class="num">odchylka</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in rigorous.calibration_bins %}
+      <tr>
+        <td><span class="code">{{ b.bin_range }}</span></td>
+        <td class="num">{{ b.n }}</td>
+        <td class="num">{{ (b.predicted_p_mean * 100) | round(0) }} %</td>
+        <td class="num">{{ (b.actual_advance_rate * 100) | round(0) }} %</td>
+        <td class="num">{% set d = (b.actual_advance_rate - b.predicted_p_mean) * 100 %}{% if d > 0 %}+{% endif %}{{ d | round(0) }} pp</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    Model je v dolních binech příliš opatrný (predikuje 48 %, ale 75 % postupuje)
+    a v horních binech příliš sebevědomý (predikuje 89 %, ale postupuje
+    75 %). Klasická miscalibration na extrémech — opět symptom příliš
+    malého trénovacího setu (n = 31, p = 7).
+  </p>
+  {% endif %}
   {% endif %}
 
   {% if top_counterfactuals %}

@@ -98,6 +98,9 @@ outcome-analysis:
 predictor:
 	$(PY) -m sparta_european_context.cl_predictor
 
+predictor-rigorous:
+	$(PY) -m sparta_european_context.cl_predictor_rigorous
+
 scout:
 	$(PY) -m sparta_european_context.scout
 
