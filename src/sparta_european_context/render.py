@@ -68,6 +68,14 @@ CLUSTER_PALETTE: tuple[str, ...] = (
     "#4a4a4a",  # dark grey
 )
 
+# Semantic outcome colors — drawn from CLUSTER_PALETTE so we don't add
+# new tones to the system. Cool institutional vs warm withered, NOT
+# green/red competition coding (which would (a) read as slop reflex and
+# (b) dilute ACCENT_COLOR's reserved role as the Sparta focus channel).
+OUTCOME_ADVANCED: str = "#2c3e50"     # deep navy slate — institutional, made it
+OUTCOME_ELIMINATED: str = "#a8523a"   # rust — warm, withered
+TRAJECTORY_OTHER: str = "#4a4a4a"     # dark grey — quiet so Sparta-red arrow stays focal
+
 # Metric → Czech reader-friendly label. Used to translate auto-generated
 # cluster labels (high_shots_per90 · high_crosses_per90) into something a
 # Czech reader can absorb without grokking variable names.
@@ -252,7 +260,7 @@ def render_discriminator_svg(
     fig.patch.set_facecolor(BG_PAPER)
     ax.set_facecolor(BG_CREAM)
 
-    colors = {"advanced": "#3d8c5c", "eliminated": "#b5443a"}
+    colors = {"advanced": OUTCOME_ADVANCED, "eliminated": OUTCOME_ELIMINATED}
     for grp in ("advanced", "eliminated"):
         sub = cl[cl["outcome_group"] == grp]
         ax.scatter(
@@ -343,7 +351,7 @@ def render_trajectory_svg(
     for _, row in trajectory.iterrows():
         name = row.get("display_name") or row.get("team")
         is_focus = name == focus_team
-        color = ACCENT_COLOR if is_focus else "#6b8aa3"
+        color = ACCENT_COLOR if is_focus else TRAJECTORY_OTHER
         alpha = 1.0 if is_focus else 0.75
         lw = 2.2 if is_focus else 1.4
 
@@ -424,8 +432,8 @@ def render_predictor_svg(
     ax.set_facecolor(BG_CREAM)
 
     for actual, y_base, color, label in [
-        (1, 1.0, "#3d8c5c", "Postoupili (1.–24.)"),
-        (0, 0.0, "#b5443a", "Vypadli (25.–36.)"),
+        (1, 1.0, OUTCOME_ADVANCED, "Postoupili (1.–24.)"),
+        (0, 0.0, OUTCOME_ELIMINATED, "Vypadli (25.–36.)"),
     ]:
         sub = predictions[predictions["actual_advanced"] == actual]
         jitter = rng.uniform(-0.06, 0.06, size=len(sub))
