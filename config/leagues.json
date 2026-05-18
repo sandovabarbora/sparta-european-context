@@ -1,0 +1,143 @@
+{
+  "_meta": {
+    "purpose": "Custom league entries merged into ~/soccerdata/config/league_dict.json by leagues_setup.py.",
+    "format_notes": "Each entry is keyed by a soccerdata-style league name. The 'FBref' value is the URL slug used in https://fbref.com/en/comps/<id>/<slug>-Stats. season_code is 'single-year' (calendar-year league) or 'multi-year' (autumn-to-spring league). Omit season_code to have soccerdata infer it from season_start/season_end. If a league is already shipped by soccerdata's default dict, our entry overrides it — keep that in mind when bumping the soccerdata dependency.",
+    "verify": "Run `make smoke` after editing this file to confirm FBref still resolves each league."
+  },
+
+  "INT-Champions League": {
+    "FBref": "Champions League",
+    "FBrefURL": "8/Champions-League-Stats",
+    "season_start": "Sep",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "INT-Europa League": {
+    "FBref": "Europa League",
+    "FBrefURL": "19/Europa-League-Stats",
+    "season_start": "Sep",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "INT-Conference League": {
+    "FBref": "Conference League",
+    "FBrefURL": "882/Conference-League-Stats",
+    "season_start": "Sep",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+
+  "CZE-Czech First League": {
+    "FBref": "Czech First League",
+    "FBrefURL": "66/Czech-First-League-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "AUT-Austrian Bundesliga": {
+    "FBref": "Austrian Bundesliga",
+    "FBrefURL": "56/Austrian-Bundesliga-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "NED-Eredivisie": {
+    "FBref": "Eredivisie",
+    "FBrefURL": "23/Eredivisie-Stats",
+    "season_start": "Aug",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "BEL-Belgian Pro League": {
+    "FBref": "Belgian Pro League",
+    "FBrefURL": "37/Belgian-Pro-League-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "POR-Liga Portugal": {
+    "FBref": "Primeira Liga",
+    "FBrefURL": "32/Primeira-Liga-Stats",
+    "season_start": "Aug",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "POL-Ekstraklasa": {
+    "FBref": "Ekstraklasa",
+    "FBrefURL": "36/Ekstraklasa-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "CRO-Prva HNL": {
+    "FBref": "Croatian First Football League",
+    "FBrefURL": "27/Croatian-First-Football-League-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "NOR-Eliteserien": {
+    "FBref": "Eliteserien",
+    "FBrefURL": "28/Eliteserien-Stats",
+    "season_start": "Apr",
+    "season_end": "Dec",
+    "season_code": "single-year"
+  },
+  "SUI-Super League": {
+    "FBref": "Swiss Super League",
+    "FBrefURL": "57/Swiss-Super-League-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "SLO-PrvaLiga": {
+    "FBref": "Slovenian PrvaLiga",
+    "FBrefURL": "68/Slovenian-PrvaLiga-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+
+  "GRE-Super League": {
+    "FBref": "Super League Greece",
+    "FBrefURL": "27/Super-League-Greece-Stats",
+    "season_start": "Aug",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "HUN-NB I": {
+    "FBref": "Nemzeti Bajnokság I",
+    "FBrefURL": "46/Nemzeti-Bajnoksag-I-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "SCO-Scottish Premiership": {
+    "FBref": "Scottish Premiership",
+    "FBrefURL": "40/Scottish-Premiership-Stats",
+    "season_start": "Aug",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "SRB-SuperLiga": {
+    "FBref": "Serbian SuperLiga",
+    "FBrefURL": "54/Serbian-SuperLiga-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "SVK-Super Liga": {
+    "FBref": "Fortuna Liga",
+    "FBrefURL": "49/Slovak-Super-Liga-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  },
+  "UKR-Premier League": {
+    "FBref": "Ukrainian Premier League",
+    "FBrefURL": "39/Ukrainian-Premier-League-Stats",
+    "season_start": "Jul",
+    "season_end": "May",
+    "season_code": "multi-year"
+  }
+}

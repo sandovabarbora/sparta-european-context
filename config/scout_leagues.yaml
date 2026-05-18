@@ -1,0 +1,39 @@
+# Peer-tier leagues for the Scout Cone player corpus.
+#
+# Selection criteria (per brief §5.3):
+#   - Player development pipeline visible to European scouting networks
+#   - Lower median market value than top-5 leagues (so candidates clear €5M filter)
+#   - Reliable FBref↔Transfermarkt name overlap
+#
+# Reliability tier:
+#   high   :  consistently clean FBref/TFmkt matching, low scrape friction
+#   med    :  occasional name mismatches, requires fuzzy join
+#   low    :  experimental — may be dropped during Phase 1 if data is sparse
+
+meta:
+  season: "2024/25"
+  expected_corpus_size: "400-600 players after age/value/minutes filter"
+
+leagues:
+  - { key: "NED-Eredivisie",         country: "NED", reliability: "high" }
+  - { key: "BEL-Belgian Pro League", country: "BEL", reliability: "high" }
+  - { key: "AUT-Austrian Bundesliga", country: "AUT", reliability: "high" }
+  - { key: "POR-Liga Portugal",      country: "POR", reliability: "high" }
+  - { key: "POL-Ekstraklasa",        country: "POL", reliability: "med"  }
+  - { key: "CRO-Prva HNL",           country: "CRO", reliability: "med"  }
+  - { key: "NOR-Eliteserien",        country: "NOR", reliability: "med"  }
+  - { key: "SUI-Super League",       country: "SUI", reliability: "med"  }
+  - { key: "CZE-Czech First League", country: "CZE", reliability: "high" }
+  - { key: "SLO-PrvaLiga",           country: "SLO", reliability: "low"  }
+
+# Player filters applied in scout_corpus.py — defined here so the analyst
+# can disagree with them in one place rather than chasing magic numbers.
+filters:
+  min_age: 18
+  max_age: 23
+  max_market_value_eur: 5_000_000
+  min_minutes_2024_25: 1500
+  positions:
+    - "MF"   # central midfielders, profile 1
+    - "DF"   # fullbacks (profile 2) and centerbacks (profile 4)
+    - "FW"   # second strikers / 10s, profile 3

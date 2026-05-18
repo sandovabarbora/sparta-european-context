@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv.lock IS committed for reproducibility — uncomment to drop:
+# uv.lock
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+.ipynb_checkpoints/
+
+# Jupyter
+*.ipynb_checkpoints/
+
+# Project data — raw caches are bulky and regeneratable; do not commit
+data/raw/
+data/cache/
+
+# Processed parquet is regenerable but small; allow opt-in commit
+# data/processed/   # uncomment to ignore
+
+# Renders — outputs/index.html is committed so GitHub Pages can serve it.
+# Other renders (PDF, intermediate figures) are local-only.
+outputs/*.pdf
+outputs/figures/
+
+# Local secrets / overrides
+.env
+.env.local
+config/leagues.local.json
+
+# Logs
+logs/
+*.log

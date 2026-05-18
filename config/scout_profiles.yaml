@@ -1,0 +1,88 @@
+# Scout profile target vectors — STARTER set adapted to public-data feature pool.
+#
+# Brief §5.2 originally listed profiles built on metrics like
+# progressive_passes / pass_completion / pressures — which FBref blanks
+# at player-season level for free + Stathead-trial users (verified
+# 2026-05-18). We adapt to what IS available: minutes_per90, goals_per90,
+# assists_per90, shots_per90, sot_pct, cards_per90, fouls_per90,
+# aerials_won_pct (mostly NaN at player level — backup metric only).
+#
+# These are STARTER vectors. Day 7 workflow:
+#   1. Run scout to see who currently ranks top-K per profile
+#   2. Eyeball each top-K on Transfermarkt / video — does this match the
+#      profile mental model?
+#   3. Adjust target z-scores if the top-K is dominated by the wrong
+#      shape (e.g. too many one-shot wonders for press_resistant_cm)
+#
+# Each target value is in PER-POSITION z-score space (after
+# per_position_zscore in scout_corpus.py). 1.0 means "one std above
+# this position's average"; -1.0 means "one std below". Missing keys =
+# neutral preference.
+
+meta:
+  status: "STARTER — populated 2026-05-18, intended for analyst review"
+  last_edited: "2026-05-18"
+  feature_pool: "FBref-free player stats (standard + shooting + misc)"
+  documented_limitations: |
+    The brief's original press-resistant CM / hybrid FB / direct-running 10 /
+    ball-playing CB profiles required progressive_passes, pass_completion_pct,
+    aerials_won — none of which FBref serves to free-tier users at player
+    season level any more. These starter profiles use the most informative
+    available proxies; expect rougher matching than the brief envisioned.
+    The Scout output is therefore a "shortlist worth validating", not a
+    final recruitment recommendation.
+
+profiles:
+
+  - key: press_resistant_cm
+    display_name: "Press-resistant central midfielder"
+    position_filter: ["MF"]
+    rationale: |
+      Regular starter, composed under pressure, mid-volume goal/assist
+      contribution. Public proxies for "press-resistant": low
+      cards_per90 (disciplined under press), high minutes_per90 (trusted
+      starter), positive assists_per90 (creative output without panic).
+    target_vector:
+      minutes_per90: 1.0
+      assists_per90: 0.8
+      cards_per90: -1.0
+      sot_pct: 0.4
+
+  - key: hybrid_fullback
+    display_name: "Inverted fullback / hybrid wingback"
+    position_filter: ["DF"]
+    rationale: |
+      Modern flex defender combining defensive duties with attacking
+      output. Public proxies: high assists_per90 (wide-play creation),
+      high minutes_per90 (trusted), positive shots_per90 (gets forward).
+    target_vector:
+      assists_per90: 1.4
+      minutes_per90: 1.0
+      shots_per90: 0.5
+      cards_per90: -0.3
+
+  - key: direct_runner_10
+    display_name: "Direct-running second striker / 10"
+    position_filter: ["FW", "MF"]
+    rationale: |
+      Off-the-ball runner with box arrival. Public proxies: high
+      goals_per90, high shots_per90 (box arrivals), high sot_pct
+      (clinical when shoots), moderate assists_per90.
+    target_vector:
+      goals_per90: 1.6
+      shots_per90: 1.4
+      sot_pct: 1.0
+      assists_per90: 0.3
+
+  - key: ball_playing_cb
+    display_name: "Ball-playing centre-back"
+    position_filter: ["DF"]
+    rationale: |
+      Composed defender, comfortable retaining possession, low foul rate.
+      Public proxies: low cards_per90 (clean tackling, doesn't reach),
+      low fouls_per90 (positional, not desperate), high minutes_per90
+      (trusted across full season).
+    target_vector:
+      cards_per90: -1.2
+      fouls_per90: -0.8
+      minutes_per90: 1.3

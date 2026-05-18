@@ -1,0 +1,81 @@
+# Atlas corpus — ~45 European clubs grouped by cohort.
+#
+# Each entry:
+#   display_name   :  the canonical name we render in the report
+#   fbref_name     :  how soccerdata's read_team_season_stats labels the club
+#                     (verify with the smoke notebook before mass-fetching;
+#                     soccerdata sometimes diverges from FBref's UI label)
+#   clubelo_name   :  URL-safe identifier for ClubElo (no spaces, no diacritics)
+#                     reference: https://api.clubelo.com/<clubelo_name>
+#   league         :  primary domestic league key (must exist in leagues.json
+#                     or in soccerdata's default league_dict)
+#   cohort         :  cl_league_phase | el_top | peer_tier | czech_reference
+#   country        :  ISO-3 (informational)
+#
+# When adding a new club, also extend tests/fixtures/club_name_mappings.csv
+# so the FBref↔ClubElo name reconciliation test stays green.
+
+meta:
+  season: "2024/25"
+  source: "UEFA League Phase final standings (verified manually against UEFA.com)"
+  last_verified: "2026-05-18"
+  total_target: 45
+
+clubs:
+
+  # --- UEFA Champions League 2024/25 League Phase (all 36 entrants) -----------
+
+  - { display_name: "Liverpool",          fbref_name: "Liverpool",       clubelo_name: "Liverpool",          league: "ENG-Premier League",     cohort: "cl_league_phase", country: "ENG" }
+  - { display_name: "Barcelona",          fbref_name: "Barcelona",       clubelo_name: "Barcelona",          league: "ESP-La Liga",            cohort: "cl_league_phase", country: "ESP" }
+  - { display_name: "Arsenal",            fbref_name: "Arsenal",         clubelo_name: "Arsenal",            league: "ENG-Premier League",     cohort: "cl_league_phase", country: "ENG" }
+  - { display_name: "Internazionale",     fbref_name: "Inter",           clubelo_name: "Inter",              league: "ITA-Serie A",            cohort: "cl_league_phase", country: "ITA" }
+  - { display_name: "Atlético Madrid",    fbref_name: "Atlético Madrid", clubelo_name: "AtleticoMadrid",     league: "ESP-La Liga",            cohort: "cl_league_phase", country: "ESP" }
+  - { display_name: "Bayer Leverkusen",   fbref_name: "Leverkusen",      clubelo_name: "Leverkusen",         league: "GER-Bundesliga",         cohort: "cl_league_phase", country: "GER" }
+  - { display_name: "Lille",              fbref_name: "Lille",           clubelo_name: "Lille",              league: "FRA-Ligue 1",            cohort: "cl_league_phase", country: "FRA" }
+  - { display_name: "Aston Villa",        fbref_name: "Aston Villa",     clubelo_name: "AstonVilla",         league: "ENG-Premier League",     cohort: "cl_league_phase", country: "ENG" }
+  - { display_name: "Atalanta",           fbref_name: "Atalanta",        clubelo_name: "Atalanta",           league: "ITA-Serie A",            cohort: "cl_league_phase", country: "ITA" }
+  - { display_name: "Borussia Dortmund",  fbref_name: "Dortmund",        clubelo_name: "Dortmund",           league: "GER-Bundesliga",         cohort: "cl_league_phase", country: "GER" }
+  - { display_name: "Real Madrid",        fbref_name: "Real Madrid",     clubelo_name: "RealMadrid",         league: "ESP-La Liga",            cohort: "cl_league_phase", country: "ESP" }
+  - { display_name: "Bayern München",     fbref_name: "Bayern Munich",   clubelo_name: "Bayern",             league: "GER-Bundesliga",         cohort: "cl_league_phase", country: "GER" }
+  - { display_name: "AC Milan",           fbref_name: "Milan",           clubelo_name: "Milan",              league: "ITA-Serie A",            cohort: "cl_league_phase", country: "ITA" }
+  - { display_name: "PSV Eindhoven",      fbref_name: "PSV",             clubelo_name: "PSV",                league: "NED-Eredivisie",         cohort: "cl_league_phase", country: "NED" }
+  - { display_name: "Monaco",             fbref_name: "Monaco",          clubelo_name: "Monaco",             league: "FRA-Ligue 1",            cohort: "cl_league_phase", country: "FRA" }
+  - { display_name: "Paris Saint-Germain", fbref_name: "Paris Saint-Germain", clubelo_name: "Paris SG",       league: "FRA-Ligue 1",            cohort: "cl_league_phase", country: "FRA" }
+  - { display_name: "Benfica",            fbref_name: "Benfica",         clubelo_name: "Benfica",            league: "POR-Liga Portugal",      cohort: "cl_league_phase", country: "POR" }
+  - { display_name: "Brest",              fbref_name: "Brest",           clubelo_name: "Brest",              league: "FRA-Ligue 1",            cohort: "cl_league_phase", country: "FRA" }
+  - { display_name: "Celtic",             fbref_name: "Celtic",          clubelo_name: "Celtic",             league: "SCO-Scottish Premiership", cohort: "cl_league_phase", country: "SCO" }
+  - { display_name: "Juventus",           fbref_name: "Juventus",        clubelo_name: "Juventus",           league: "ITA-Serie A",            cohort: "cl_league_phase", country: "ITA" }
+  - { display_name: "Manchester City",    fbref_name: "Manchester City", clubelo_name: "ManCity",            league: "ENG-Premier League",     cohort: "cl_league_phase", country: "ENG" }
+  - { display_name: "Sporting CP",        fbref_name: "Sporting CP",     clubelo_name: "Sporting",           league: "POR-Liga Portugal",      cohort: "cl_league_phase", country: "POR" }
+  - { display_name: "Club Brugge",        fbref_name: "Club Brugge",     clubelo_name: "Brugge",             league: "BEL-Belgian Pro League", cohort: "cl_league_phase", country: "BEL" }
+  - { display_name: "Feyenoord",          fbref_name: "Feyenoord",       clubelo_name: "Feyenoord",          league: "NED-Eredivisie",         cohort: "cl_league_phase", country: "NED" }
+  - { display_name: "RB Leipzig",         fbref_name: "RB Leipzig",      clubelo_name: "Leipzig",            league: "GER-Bundesliga",         cohort: "cl_league_phase", country: "GER" }
+  - { display_name: "VfB Stuttgart",      fbref_name: "Stuttgart",       clubelo_name: "Stuttgart",          league: "GER-Bundesliga",         cohort: "cl_league_phase", country: "GER" }
+  - { display_name: "Sturm Graz",         fbref_name: "Sturm Graz",      clubelo_name: "SturmGraz",          league: "AUT-Austrian Bundesliga", cohort: "cl_league_phase", country: "AUT" }
+  - { display_name: "Bologna",            fbref_name: "Bologna",         clubelo_name: "Bologna",            league: "ITA-Serie A",            cohort: "cl_league_phase", country: "ITA" }
+  - { display_name: "Dinamo Zagreb",      fbref_name: "Dinamo Zagreb",   clubelo_name: "DinamoZagreb",       league: "CRO-Prva HNL",           cohort: "cl_league_phase", country: "CRO" }
+  - { display_name: "Shakhtar Donetsk",   fbref_name: "Shakhtar Donetsk", clubelo_name: "Shakhtar",          league: "UKR-Premier League",     cohort: "cl_league_phase", country: "UKR" }
+  - { display_name: "Sparta Praha",       fbref_name: "Sparta Prague",   clubelo_name: "SpartaPraha",        league: "CZE-Czech First League", cohort: "cl_league_phase", country: "CZE" }
+  - { display_name: "Red Star Belgrade",  fbref_name: "Red Star",        clubelo_name: "CrvenaZvezda",       league: "SRB-SuperLiga",          cohort: "cl_league_phase", country: "SRB" }
+  - { display_name: "Girona",             fbref_name: "Girona",          clubelo_name: "Girona",             league: "ESP-La Liga",            cohort: "cl_league_phase", country: "ESP" }
+  - { display_name: "Red Bull Salzburg",  fbref_name: "Salzburg",        clubelo_name: "Salzburg",           league: "AUT-Austrian Bundesliga", cohort: "cl_league_phase", country: "AUT" }
+  - { display_name: "Young Boys",         fbref_name: "Young Boys",      clubelo_name: "YoungBoys",          league: "SUI-Super League",       cohort: "cl_league_phase", country: "SUI" }
+  - { display_name: "Slovan Bratislava",  fbref_name: "Slovan Bratislava", clubelo_name: "SlovanBratislava", league: "SVK-Super Liga",         cohort: "cl_league_phase", country: "SVK" }
+
+  # --- UEFA Europa League 2024/25 League Phase — top finishers ----------------
+
+  - { display_name: "Lazio",              fbref_name: "Lazio",           clubelo_name: "Lazio",              league: "ITA-Serie A",            cohort: "el_top",          country: "ITA" }
+  - { display_name: "Athletic Club",      fbref_name: "Athletic Club",   clubelo_name: "AthleticClub",       league: "ESP-La Liga",            cohort: "el_top",          country: "ESP" }
+  - { display_name: "Eintracht Frankfurt", fbref_name: "Eintracht Frankfurt", clubelo_name: "EintFrankfurt", league: "GER-Bundesliga",         cohort: "el_top",          country: "GER" }
+  - { display_name: "Olympique Lyonnais", fbref_name: "Lyon",            clubelo_name: "Lyon",               league: "FRA-Ligue 1",            cohort: "el_top",          country: "FRA" }
+  - { display_name: "Tottenham Hotspur",  fbref_name: "Tottenham Hotspur", clubelo_name: "Tottenham",        league: "ENG-Premier League",     cohort: "el_top",          country: "ENG" }
+
+  # --- Peer-tier non-CL/EL (Conference / domestic-strong) ---------------------
+
+  - { display_name: "PAOK",               fbref_name: "PAOK",            clubelo_name: "PAOK",               league: "GRE-Super League",       cohort: "peer_tier",       country: "GRE" }
+  - { display_name: "Ferencváros",        fbref_name: "Ferencváros",     clubelo_name: "Ferencvaros",        league: "HUN-NB I",               cohort: "peer_tier",       country: "HUN" }
+
+  # --- Czech domestic reference -----------------------------------------------
+
+  - { display_name: "Slavia Praha",       fbref_name: "Slavia Prague",   clubelo_name: "SlaviaPraha",        league: "CZE-Czech First League", cohort: "czech_reference", country: "CZE" }
+  - { display_name: "Viktoria Plzeň",     fbref_name: "Viktoria Plzeň",  clubelo_name: "Plzen",              league: "CZE-Czech First League", cohort: "czech_reference", country: "CZE" }

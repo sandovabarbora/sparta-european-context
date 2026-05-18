@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparta Praha v evropském kontextu — stylistická analýza</title>
+<meta name="description" content="Metodologická pozice Sparty Praha mezi evropskými kluby na základě veřejných dat. Sezona {{ season }}.">
+<style>
+:root {
+  --accent: {{ accent_color }};
+  --text: #1b1b1b;
+  --muted: #5e5e5e;
+  --bg: #ffffff;
+  --bg-soft: #fafafa;
+  --border: #e4e4e4;
+  --maxw: 880px;
+  --serif: Georgia, Charter, Cambria, "Source Serif Pro", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
+h1 { font-size: 2.1rem; margin: 0 0 0.4rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; margin: 3rem 0 1rem; border-top: 1px solid var(--border); padding-top: 2rem; }
+h3 { font-size: 1.15rem; margin: 1.8rem 0 0.6rem; }
+h4 { font-size: 1rem; margin: 1.2rem 0 0.4rem; color: var(--muted); }
+p { margin: 0.7rem 0; }
+.subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 1.6rem; font-style: italic; }
+.meta-line { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+.accent { color: var(--accent); }
+.exec {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 1.6rem 1.8rem;
+  margin: 1.5rem 0 2.5rem;
+  border-radius: 2px;
+}
+.exec h2 {
+  border: none;
+  padding-top: 0;
+  margin: 0 0 0.8rem;
+  font-size: 1.1rem;
+  font-family: var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.exec p:first-of-type { margin-top: 0; }
+.atlas-wrap { margin: 1.6rem 0; text-align: center; }
+.atlas-wrap svg { max-width: 100%; height: auto; }
+.tldr-bullets { padding-left: 1.2rem; margin: 1rem 0; }
+.tldr-bullets li { margin: 0.4rem 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 0.8rem 0 1.4rem;
+}
+thead th {
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid var(--text);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+tbody td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:hover td { background: var(--bg-soft); }
+tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr.focus td { color: var(--accent); font-weight: 600; }
+.code, code { font-family: var(--mono); font-size: 0.85em; color: var(--muted); }
+.note {
+  border-left: 2px solid var(--border);
+  padding: 0.4rem 0 0.4rem 1rem;
+  margin: 1rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.toc { font-size: 0.85rem; color: var(--muted); margin: 0 0 2rem; }
+.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
+.toc a:hover { color: var(--accent); border-color: var(--accent); }
+footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 1.5rem; }
+@media (max-width: 600px) {
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+  main { padding: 1.5rem 1rem 3rem; }
+  table { font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Sparta Praha v evropském kontextu</h1>
+  <p class="subtitle">Metodologická pozice mezi {{ n_clubs }} evropskými kluby · sezona {{ season }}</p>
+  <p class="meta-line">
+    Vygenerováno {{ generated_at }} ·
+    Veřejné zdroje (FBref, Understat, Transfermarkt) ·
+    Replikovatelná metoda, ne strategické doporučení.
+  </p>
+  <nav class="toc">
+    <a href="#exec">Shrnutí (90 s)</a> ·
+    <a href="#methodology">Metodologie</a> ·
+    <a href="#scout">Profil-match</a> ·
+    <a href="#limits">Omezení</a> ·
+    <a href="#sources">Zdroje</a>
+  </nav>
+</header>
+
+{# ──────────────────────────────────────────────────────────────── #}
+{# Section A: Executive Summary                                      #}
+{# ──────────────────────────────────────────────────────────────── #}
+<section id="exec" class="exec">
+  <h2>Shrnutí · 90 sekund</h2>
+
+  {% if sparta_neighbors_euc %}
+  <p style="font-size:1.05rem;">
+    Na ose veřejných stylistických metrik patří Sparta do skupiny
+    <strong class="accent">vysokoobjemových přímých útočníků</strong>{%- if sparta_cluster_label_cz %}
+      <span class="code" style="color:var(--muted);"> ({{ sparta_cluster_label_cz }})</span>{%- endif %}.
+    Její pět nejbližších evropských stylistických sousedů:
+    {% for n in sparta_neighbors_euc[:5] %}<strong>{{ n.neighbor_team }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}.
+  </p>
+  {% else %}
+  <p>Sparta zatím nebyla mapována — chybí vstupní data.</p>
+  {% endif %}
+
+  <div class="atlas-wrap">
+    {% if atlas_svg %}
+      {{ atlas_svg | safe }}
+    {% else %}
+      <p class="note">Mapa zatím není k dispozici.</p>
+    {% endif %}
+  </div>
+
+  <h3 style="margin-top:1rem;">Tři pozorování ke vnitřní validaci</h3>
+  <ul class="tldr-bullets">
+    {% if sparta_cluster_peers %}
+    <li>
+      <strong>Stylistický klastr</strong> Sparty čítá
+      {{ sparta_cluster_peers|length + 1 }} klubů včetně
+      {% for p in sparta_cluster_peers[:6] %}{{ p }}{% if not loop.last %}, {% endif %}{% endfor %}.
+      Tedy: Sparta v evropském kontextu hraje stylem, který sdílí spíše s
+      špičkou Bundesligy a Serie A než s domácí Slavií. Jak se to projevuje
+      v interních metrikách klubu (tracking, event data), je otázka pro
+      analytický tým — tato analýza pracuje výhradně s veřejnými daty.
+    </li>
+    {% endif %}
+    {% if n_imputed %}
+    <li>
+      <strong>Datové omezení.</strong> Z {{ n_clubs }} klubů má
+      {{ n_understat_measured }} přímo měřené xG / pressing (kluby z Big-5
+      lig přes Understat); zbylých {{ n_imputed }} včetně Sparty má tyto
+      metriky <em>modelově odhadnuté</em> z FBref základních statistik
+      (R² Ridge = 0,88 pro xG, 0,54 pro pressing). Pozice imputovaných
+      klubů je <strong>směrová, ne definitivní</strong> — vlastní interní
+      data jsou zde rozhodující.
+    </li>
+    {% endif %}
+    {% if scout_profiles %}
+    <li>
+      <strong>Profilový sken peer-tier evropských lig</strong> (Eredivisie,
+      Belgie, Portugalsko, Polsko, Norsko, Švýcarsko, Česká liga atd.)
+      identifikoval {{ scout_matches|length }} kandidátů napříč
+      {{ scout_profiles|length }} pozičními profily, splňujících kritéria
+      ≤ 23 let, ≤ 5 mil. €, ≥ 1500 minut v sezoně. Každý kandidát vyžaduje
+      interní ověření dostupnosti, kontraktu a fit-u — toto je
+      <em>metodologická demonstrace</em>, ne shortlist k akci.
+    </li>
+    {% endif %}
+  </ul>
+
+  <p class="note">
+    Detailní metodologie, kompletní žebříček klastrů a celý seznam
+    kandidátů s odůvodněním následují níže (~30 min čtení).
+  </p>
+</section>
+
+{# ──────────────────────────────────────────────────────────────── #}
+{# Section B: Methodology                                            #}
+{# ──────────────────────────────────────────────────────────────── #}
+<section id="methodology">
+  <h2>Metodologie</h2>
+
+  <h3>Atlas: hlavní komponenty</h3>
+  {% if loadings.metrics %}
+  <p>
+    PCA aplikováno na osm stylistických metrik, standardizovaných z-skórem proti
+    klubům s přímým měřením (Big-5 přes Understat). Dvě hlavní komponenty
+    zachycují
+    {% if loadings.cumulative.pc2 is defined %}
+      <strong>{{ loadings.cumulative.pc2 | cz_pct }}</strong>
+    {% endif %}
+    celkového rozptylu.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Metrika</th><th class="num">PC1</th><th class="num">PC2</th></tr>
+    </thead>
+    <tbody>
+      {% for row in loadings.metrics %}
+      <tr>
+        <td><span class="code">{{ row.metric }}</span></td>
+        <td class="num">{{ row.pc1 | cz_num(2) }}</td>
+        <td class="num">{{ row.pc2 | cz_num(2) }}</td>
+      </tr>
+      {% endfor %}
+      <tr style="border-top:1px solid var(--border);">
+        <td class="code">rozptyl</td>
+        <td class="num">{{ loadings.variance.pc1 | cz_pct(1) }}</td>
+        <td class="num">{{ loadings.variance.pc2 | cz_pct(1) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">Tabulka loadingů zatím není k dispozici.</p>
+  {% endif %}
+
+  <h3>Klastry</h3>
+  {% if cluster_summary %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Auto-label</th><th class="num">N</th><th>Členové</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cluster_summary %}
+      <tr {% if c.cluster_id == sparta_cluster_id %}class="focus"{% endif %}>
+        <td class="num">{{ c.cluster_id }}</td>
+        <td>
+          {{ c.auto_label_cz }}
+          <br><span class="code" style="font-size:0.78em;">{{ c.auto_label }}</span>
+        </td>
+        <td class="num">{{ c.n_members }}</td>
+        <td>{{ c.members }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    Labely jsou automaticky odvozené z dvou metrik s největším |z-skóre|
+    v klastru. Pro report by měly být editovány lidskou rukou.
+  </p>
+  {% endif %}
+
+  {% if sparta_neighbors_euc or sparta_neighbors_cos %}
+  <h3>Nejbližší sousedi Sparty (8D z-score prostor)</h3>
+  <h4>Podle eukleidovské vzdálenosti</h4>
+  <table>
+    <thead>
+      <tr><th class="num">#</th><th>Klub</th><th>Liga</th><th class="num">vzdálenost</th></tr>
+    </thead>
+    <tbody>
+      {% for n in sparta_neighbors_euc %}
+      <tr>
+        <td class="num">{{ n.rank }}</td>
+        <td>{{ n.neighbor_team }}</td>
+        <td><span class="code">{{ n.neighbor_league }}</span></td>
+        <td class="num">{{ n.distance | cz_num(3) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h4>Podle kosinové podobnosti</h4>
+  <table>
+    <thead>
+      <tr><th class="num">#</th><th>Klub</th><th>Liga</th><th class="num">vzdálenost</th></tr>
+    </thead>
+    <tbody>
+      {% for n in sparta_neighbors_cos %}
+      <tr>
+        <td class="num">{{ n.rank }}</td>
+        <td>{{ n.neighbor_team }}</td>
+        <td><span class="code">{{ n.neighbor_league }}</span></td>
+        <td class="num">{{ n.distance | cz_num(3) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    Eukleidovská a kosinová metrika se v tomto měřítku často rozcházejí —
+    rozdíl je signál hodný interního prozkoumání.
+  </p>
+  {% endif %}
+
+  {% if imputer_metrics %}
+  <h3>Imputační model (transparentnost)</h3>
+  {% set first_metric = (imputer_metrics.values() | list | first) %}
+  <p>
+    Pro non-Big-5 kluby jsou xG, xGA a press_intensity imputovány Ridge-regresí
+    trénovanou na Big-5 sezónních agregátech
+    ({{ first_metric['n_train'] }} pozorování). Kvalita 5-fold CV:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Cíl</th><th class="num">R² CV</th><th class="num">α (Ridge)</th></tr>
+    </thead>
+    <tbody>
+      {% for target, m in imputer_metrics.items() %}
+      <tr>
+        <td><span class="code">{{ target }}</span></td>
+        <td class="num">{{ m.r2_cv_mean | cz_num(3) }} ± {{ m.r2_cv_std | cz_num(3) }}</td>
+        <td class="num">{{ m.alpha_chosen | cz_num(1) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if trajectory %}
+  <h3>Trajektorie 2024/25 → 2025/26</h3>
+  <p>Měření průběžné — interpretovat směrově, ne definitivně.</p>
+  <table>
+    <thead>
+      <tr><th>Klub</th><th class="num">ΔPC1</th><th class="num">ΔPC2</th><th class="num">|posun|</th></tr>
+    </thead>
+    <tbody>
+      {% for t in trajectory %}
+      <tr>
+        <td>{{ t.display_name }}</td>
+        <td class="num">{{ t.delta_pc1 | cz_num(2) }}</td>
+        <td class="num">{{ t.delta_pc2 | cz_num(2) }}</td>
+        <td class="num">{{ t.movement_norm | cz_num(2) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+{# ──────────────────────────────────────────────────────────────── #}
+{# Scout Cone                                                        #}
+{# ──────────────────────────────────────────────────────────────── #}
+<section id="scout">
+  <h2>Scout Cone — profily &amp; kandidáti</h2>
+  {% if scout_profiles %}
+    {% for prof in scout_profiles %}
+    <h3>{{ prof.profile_name }}</h3>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Hráč</th>
+          <th>Pozice</th>
+          <th>Klub · Liga</th>
+          <th class="num">Věk</th>
+          <th class="num">Hodnota</th>
+          <th class="num">Podobnost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in prof.candidates %}
+        <tr>
+          <td class="num">{{ c.rank }}</td>
+          <td>{{ c.player }}</td>
+          <td><span class="code">{{ c.position }}</span></td>
+          <td>{{ c.team }} · <span class="code">{{ c.league }}</span></td>
+          <td class="num">{{ c.age | cz_num(0) }}</td>
+          <td class="num">{{ c.market_value_eur | cz_eur }}</td>
+          <td class="num">{{ c.similarity | cz_num(3) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+  {% else %}
+  <p class="note">
+    Profily jsou plánovány na Phase 3 Day 7 (vyžadují fotbalovou intuici k
+    definici target vektorů). Tato sekce zůstane prázdná, dokud nebudou
+    profily explicitně vytvořeny v <span class="code">config/scout_profiles.yaml</span>.
+  </p>
+  {% endif %}
+</section>
+
+{# ──────────────────────────────────────────────────────────────── #}
+{# Limitations — MANDATORY (brief §9.4), in Czech                    #}
+{# ──────────────────────────────────────────────────────────────── #}
+<section id="limits">
+  <h2>Omezení této analýzy</h2>
+
+  <p><strong>Veřejná data versus interní data.</strong>
+  Tato analýza pracuje pouze s veřejně dostupnými zdroji (FBref, Understat,
+  Transfermarkt). Sparta interně disponuje daty (tracking, event data,
+  training load, scouting reports), která tato metoda nezohledňuje.
+  Vzory zde identifikované jsou hypotézy ke vnitřní validaci, nikoli
+  závěry.</p>
+
+  <p><strong>Hybridní vektor s imputací.</strong>
+  Pro {{ n_imputed }} klubů ze {{ n_clubs }} (mimo Big-5 ligy) jsou
+  klíčové metriky (xG, xGA, press_intensity) <em>modelové odhady</em>
+  z FBref základních statistik, ne přímá měření. Sparta patří mezi tyto
+  kluby — její pozice na mapě je <strong>směrová, ne definitivní</strong>.
+  Rozdíl skutečnosti od odhadu může být významný a vyžaduje validaci
+  proti vašim interním datům.</p>
+
+  <p><strong>FBref restrikce vstupu.</strong>
+  V průběhu projektu FBref restringoval veřejný přístup k pokročilým
+  per-team agregacím (passing detail, defense, possession events).
+  Originální brief počítal s těmito metrikami; metodologie byla pivotována
+  na to, co je dnes dostupné. Detaily viz repozitář.</p>
+
+  <p><strong>Style ≠ tactical intelligence.</strong>
+  Statistický otisk hry nezachycuje záměr, sezónní kontext, ani vliv
+  soupeře. Klub může mít zcela odlišný plán, který se v agregátu
+  nezobrazí.</p>
+
+  <p><strong>Velikost vzorku.</strong>
+  Pro stylové metriky agregace na sezónu je únosná. Pro hodnocení
+  výkonnosti by byla nedostatečná. Trajektorie 2024/25 → 2025/26
+  pracuje s částečnou sezónou a má se interpretovat směrově.</p>
+
+  <p><strong>Filtr hráčů</strong> (věk, hodnota, kontrakt) je definován
+  podle veřejných údajů Transfermarktu, které jsou někdy nepřesné nebo
+  zastaralé. Každý profil ve Scout Cone vyžaduje interní validaci
+  dostupnosti a fit.</p>
+
+  <p><strong>Žádné doporučení.</strong>
+  Tato analýza identifikuje statistické sousedství a strukturní vzory,
+  nikoli akce. Strategická rozhodnutí vyžadují integraci s interní
+  expertízou, kterou tato metoda nemá k dispozici.</p>
+</section>
+
+{# ──────────────────────────────────────────────────────────────── #}
+{# Sources                                                            #}
+{# ──────────────────────────────────────────────────────────────── #}
+<section id="sources">
+  <h2>Zdroje dat</h2>
+  <table>
+    <thead><tr><th>Zdroj</th><th>Použití</th><th>Licence</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><a href="https://fbref.com/">FBref</a> přes <span class="code">soccerdata</span></td>
+        <td>Sezónní statistiky klubů a hráčů (basic)</td>
+        <td>FBref ToS, neclekomerční</td>
+      </tr>
+      <tr>
+        <td><a href="https://understat.com/">Understat</a></td>
+        <td>Per-match xG, PPDA, deep completions (Big-5 ligy)</td>
+        <td>Open use</td>
+      </tr>
+      <tr>
+        <td><a href="https://www.transfermarkt.com/">Transfermarkt</a></td>
+        <td>Věk, tržní hodnota, kontrakt</td>
+        <td>TFmkt ToS</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>
+    Autor: <strong>Barbora Šandová</strong> · Data &amp; Cloud Engineer ·
+    <a href="https://datasimply.eu">datasimply.eu</a>
+  </p>
+  <p>
+    Repozitář s kódem a metodologií:
+    <a href="https://github.com/barborasandova/sparta-european-context">github.com/barborasandova/sparta-european-context</a>
+    · MIT licence
+  </p>
+</footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+[project]
+name = "sparta-european-context"
+version = "0.1.0"
+description = "Methodological positioning of Sparta Praha in European club style space (Atlas + Scout Cone)."
+readme = "README.md"
+authors = [
+    { name = "Barbora Sandova", email = "barbora@datasimply.eu" }
+]
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+keywords = ["football", "soccer", "analytics", "fbref", "clustering", "scouting"]
+
+dependencies = [
+    "soccerdata>=1.8.7",
+    "pandas>=2.2",
+    "numpy>=1.26,<2.3",
+    "scikit-learn>=1.5",
+    "umap-learn>=0.5.6",
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+    "tenacity>=9.0",
+    "requests>=2.32",
+    "beautifulsoup4>=4.12",
+    "lxml>=4.9",
+    "pyarrow>=17.0",
+    "rapidfuzz>=3.10",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "ruff>=0.7",
+    "ipykernel>=6.29",
+    "jupyter>=1.1",
+]
+pdf = [
+    "weasyprint>=62",
+]
+
+# Note: fbrefdata is a contingency for leagues that soccerdata cannot scrape.
+# It currently conflicts with soccerdata on rich/lxml ranges, so install it
+# in a SEPARATE venv if needed:
+#   uv tool install --python 3.12 fbrefdata
+# rather than as an extra of this project.
+
+[project.scripts]
+sparta-fetch-teams = "sparta_european_context.fetch_teams:main"
+sparta-fetch-players = "sparta_european_context.fetch_players:main"
+sparta-fetch-elo = "sparta_european_context.fetch_elo:main"
+sparta-smoke = "sparta_european_context.smoke:main"
+
+[build-system]
+requires = ["uv_build>=0.11.6,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"
+markers = [
+    "network: tests that require live network calls (skipped by default)",
+    "slow: tests that take more than a few seconds",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RET"]
+ignore = ["E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
