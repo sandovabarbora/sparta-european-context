@@ -30,6 +30,9 @@ Thumbs.db
 # Jupyter
 *.ipynb_checkpoints/
 
+# Selenium/seleniumbase temp
+downloaded_files/
+
 # Project data — raw caches are bulky and regeneratable; do not commit
 data/raw/
 data/cache/
