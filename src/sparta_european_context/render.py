@@ -577,6 +577,14 @@ def _scout_profile_groups(matches: pd.DataFrame) -> list[dict]:
         out.append({
             "profile_key": key,
             "profile_name": g["profile_name"].iloc[0] if "profile_name" in g.columns else key,
+            "addresses_gap": (
+                g["profile_addresses_gap"].iloc[0]
+                if "profile_addresses_gap" in g.columns else ""
+            ),
+            "rationale": (
+                g["profile_rationale"].iloc[0]
+                if "profile_rationale" in g.columns else ""
+            ),
             "candidates": g.sort_values("rank").to_dict("records"),
         })
     return out

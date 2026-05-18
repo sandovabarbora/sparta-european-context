@@ -51,6 +51,7 @@ class ScoutProfile:
     position_filter: tuple[str, ...]
     rationale: str
     target_vector: dict[str, float]  # feature_name → target z-score
+    addresses_gap: str = ""           # Sparta-specific gap this profile targets
 
 
 def load_profiles(path: Path | None = None) -> list[ScoutProfile]:
@@ -71,6 +72,7 @@ def load_profiles(path: Path | None = None) -> list[ScoutProfile]:
             position_filter=tuple(p.get("position_filter", [])),
             rationale=p.get("rationale", "").strip(),
             target_vector=dict(p.get("target_vector", {})),
+            addresses_gap=p.get("addresses_gap", "").strip(),
         ))
     logger.info("Loaded %d scout profiles from %s", len(profiles), path)
     return profiles
@@ -151,6 +153,8 @@ def score_profile(
     pool_valid["similarity"] = sims
     pool_valid["profile_key"] = profile.key
     pool_valid["profile_name"] = profile.display_name
+    pool_valid["profile_rationale"] = profile.rationale
+    pool_valid["profile_addresses_gap"] = profile.addresses_gap
 
     # Sort, take top-K, add rank
     ranked = pool_valid.sort_values("similarity", ascending=False).head(top_k).copy()

@@ -1,88 +1,113 @@
-# Scout profile target vectors — STARTER set adapted to public-data feature pool.
+# Scout profily — VÁZÁNÉ na Spartinu diagnostiku z rigorous analýzy.
 #
-# Brief §5.2 originally listed profiles built on metrics like
-# progressive_passes / pass_completion / pressures — which FBref blanks
-# at player-season level for free + Stathead-trial users (verified
-# 2026-05-18). We adapt to what IS available: minutes_per90, goals_per90,
-# assists_per90, shots_per90, sot_pct, cards_per90, fouls_per90,
-# aerials_won_pct (mostly NaN at player level — backup metric only).
+# Brief §5.2 původně listoval 4 generické profily. Po proběhlé multi-spec
+# analýze (cl_predictor_rigorous.py) ale máme konkrétní Spartiny gapy
+# vs průměru postupujících klubů CL LP 2024/25 (na metrikách, kde se
+# advancers a Sparta měřitelně liší):
 #
-# These are STARTER vectors. Day 7 workflow:
-#   1. Run scout to see who currently ranks top-K per profile
-#   2. Eyeball each top-K on Transfermarkt / video — does this match the
-#      profile mental model?
-#   3. Adjust target z-scores if the top-K is dominated by the wrong
-#      shape (e.g. too many one-shot wonders for press_resistant_cm)
+#   cards_per90  : Sparta 2,31  vs adv ⌀ 1,75    (+32,5 %, LARGEST gap)
+#   xga_per90    : Sparta 1,21  vs adv ⌀ 1,12    (+8,2 %, defensive)
+#   xg_per90     : Sparta 2,00  vs adv ⌀ 2,22    (−9,7 %, attack)
+#   sot_pct      : Sparta 34,50 vs adv ⌀ 35,93   (−4,0 %, shot quality)
+#   shots_per90  : Sparta 16,09 vs adv ⌀ 15,59   (+3,2 %, OK — over mean)
 #
-# Each target value is in PER-POSITION z-score space (after
-# per_position_zscore in scout_corpus.py). 1.0 means "one std above
-# this position's average"; -1.0 means "one std below". Missing keys =
-# neutral preference.
+# Coherent pattern: Sparta hodně střílí ale nepřesně. Hodně faulu/karet.
+# Permisivnější obrana. → defenzivní rozpad nutí ke spěšným zákrokům
+# (karty) + ztráta držení vede k vynuceným střelám (nízká SoT% i xG).
+#
+# Profily níže explicitně cílí ten pattern — NE generický "best player"
+# search, ale "klubu konkrétně chybí X, hledáme hráče typu Y".
+#
+# Day-7 workflow zůstává: analytik validuje target vektory před
+# generací top-K matches.
 
 meta:
-  status: "STARTER — populated 2026-05-18, intended for analyst review"
-  last_edited: "2026-05-18"
+  status: "GAP-TIED — refactored 2026-05-18 from generic templates"
+  diagnostic_source: "cl_predictor_rigorous.py vs CL 2024/25 advancer mean"
   feature_pool: "FBref-free player stats (standard + shooting + misc)"
-  documented_limitations: |
-    The brief's original press-resistant CM / hybrid FB / direct-running 10 /
-    ball-playing CB profiles required progressive_passes, pass_completion_pct,
-    aerials_won — none of which FBref serves to free-tier users at player
-    season level any more. These starter profiles use the most informative
-    available proxies; expect rougher matching than the brief envisioned.
-    The Scout output is therefore a "shortlist worth validating", not a
-    final recruitment recommendation.
+  note: |
+    Profiles are ordered by gap size. Defensive structure (#1, #2) cílí
+    největší identifikovaný gap (cards + xGA). Shot quality (#3) cílí
+    sot_pct / xG efficiency. Generic attacking profile (#4) je v
+    appendixu — Sparta v shots/90 už nad průměrem postupujících je,
+    takže přidání dalšího atakujícího hráče není primární páka.
 
 profiles:
 
-  - key: press_resistant_cm
-    display_name: "Press-resistant central midfielder"
+  # ===== #1 — KEY profile: target largest gap (cards) =========================
+  - key: disciplined_dm
+    display_name: "Disciplinovaný defenzivní záložník (low-cards)"
     position_filter: ["MF"]
+    addresses_gap: "cards_per90 (Sparta +33 % nad advancer mean)"
     rationale: |
-      Regular starter, composed under pressure, mid-volume goal/assist
-      contribution. Public proxies for "press-resistant": low
-      cards_per90 (disciplined under press), high minutes_per90 (trusted
-      starter), positive assists_per90 (creative output without panic).
+      Sparta dostává 2,31 karty/90 min — o 33 % více než průměr
+      postupujících CL klubů (1,75). To je největší jednoduchá metrika,
+      na které Sparta vyčnívá v negativním směru. Hypotéza: defenzivní
+      rozpad nutí MF/DF ke spěšným fauleům. Profil cílí na DM/CM hráče
+      s low cards (disciplinovanost) + low fouls (positional, ne
+      desperate) + high minutes (trustworthy starter). Pokud Sparta
+      přivede takového typu hráče, řetězec "rozpad → faul → karta →
+      mužský deficit → ještě větší rozpad" by se měl rozpadnout.
     target_vector:
+      cards_per90: -1.5
+      fouls_per90: -1.0
       minutes_per90: 1.0
-      assists_per90: 0.8
-      cards_per90: -1.0
-      sot_pct: 0.4
+      assists_per90: 0.3
 
-  - key: hybrid_fullback
-    display_name: "Inverted fullback / hybrid wingback"
+  # ===== #2 — KEY profile: target xGA gap (defensive structure) ==============
+  - key: ball_playing_cb
+    display_name: "Ball-playing centre-back (xGA reducer)"
     position_filter: ["DF"]
+    addresses_gap: "xga_per90 (Sparta +8 % nad advancer mean)"
     rationale: |
-      Modern flex defender combining defensive duties with attacking
-      output. Public proxies: high assists_per90 (wide-play creation),
-      high minutes_per90 (trusted), positive shots_per90 (gets forward).
+      Sparta inkasuje xGA 1,21/90 — o 8 % více než průměr postupujících
+      (1,12). Mezera není dramatická ale směrově konzistentní. Public
+      proxy pro "structural CB ne desperate CB": low cards (nereaguje
+      hrubě), low fouls (positional anticipation > recovery tackles),
+      high minutes (kondičně vydrží 35-zápasovou sezónu). xGA jako
+      team-level metrika není čistě defenzivním fenoménem, ale CB
+      s těmito proxies systematicky korreluje s nižší xGA klubu.
     target_vector:
-      assists_per90: 1.4
-      minutes_per90: 1.0
-      shots_per90: 0.5
-      cards_per90: -0.3
+      cards_per90: -1.5
+      fouls_per90: -1.0
+      minutes_per90: 1.3
+      sot_pct: 0.3
 
-  - key: direct_runner_10
-    display_name: "Direct-running second striker / 10"
+  # ===== #3 — Shot quality (xG efficiency) ===================================
+  - key: clinical_finisher
+    display_name: "Clinical finisher (vysoké SoT%, vysoké goals/shot)"
     position_filter: ["FW", "MF"]
+    addresses_gap: "sot_pct + xg_per90 (Sparta −4 % a −10 % vs adv mean)"
     rationale: |
-      Off-the-ball runner with box arrival. Public proxies: high
-      goals_per90, high shots_per90 (box arrivals), high sot_pct
-      (clinical when shoots), moderate assists_per90.
+      Sparta má nejvyšší shots/90 (16,09) ve svém klastru, ale SoT% pouze
+      34,5 — pod oběma průměry (advancer 35,9, eliminated 35,9). To
+      znamená: hodně střel jde mimo nebo blokované. Hypotéza: tlak na
+      střelu je vyvolán turnoverem (špatné držení) → vynucené dlouhé
+      střely → low conversion. Profil cílí hráče s clinical finishing
+      (high SoT%, high goals_per_shot proxy), tj. ne objemový střelec,
+      ale efektivní.
+    target_vector:
+      sot_pct: 1.5
+      goals_per90: 1.3
+      shots_per90: 0.3
+      assists_per90: 0.5
+
+  # ===== #4 — Appendix: original generic attacking profile (no gap) ==========
+  # Sparta is ABOVE advancer mean on shots/90 — adding more shot volume
+  # is not the bottleneck. Kept as comparison case for analyst review.
+  - key: direct_runner_10_appendix
+    display_name: "Direct-running 10 (doplňková šablona — NE gap-driven)"
+    position_filter: ["FW", "MF"]
+    addresses_gap: "ŽÁDNÝ identifikovaný — Sparta je v shots/90 nad advancer ⌀"
+    rationale: |
+      ZACHOVÁNO PRO POROVNÁNÍ. Generický šablonový profil ze briefu §5.2.
+      Necílí konkrétní gap Sparty — Sparta v útočném objemu (shots/90 =
+      16,09) překračuje průměr postupujících (15,59). Tento profil by
+      přidal "víc toho samého" místo zalepení skutečné mezery. Slouží
+      analytikovi jako srovnání: kandidáti zde mají dobrá čísla, ale
+      neoddávají Sparta-specific value-add.
     target_vector:
       goals_per90: 1.6
       shots_per90: 1.4
       sot_pct: 1.0
       assists_per90: 0.3
-
-  - key: ball_playing_cb
-    display_name: "Ball-playing centre-back"
-    position_filter: ["DF"]
-    rationale: |
-      Composed defender, comfortable retaining possession, low foul rate.
-      Public proxies: low cards_per90 (clean tackling, doesn't reach),
-      low fouls_per90 (positional, not desperate), high minutes_per90
-      (trusted across full season).
-    target_vector:
-      cards_per90: -1.2
-      fouls_per90: -0.8
-      minutes_per90: 1.3

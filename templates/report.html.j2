@@ -555,10 +555,45 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 {# Scout Cone                                                        #}
 {# ──────────────────────────────────────────────────────────────── #}
 <section id="scout">
-  <h2>Scout Cone — profily &amp; kandidáti</h2>
+  <h2>Scout Cone — kandidáti vázáni na diagnostiku</h2>
+
+  <p style="font-size:1.05rem; line-height:1.5;">
+    Profily níže <strong>explicitně navazují na nálezy z předchozích sekcí</strong>.
+    Sparta v rigorous analýze vykazuje konkrétní mezery vs průměru
+    postupujících CL klubů — největší jsou:
+  </p>
+  <ul class="tldr-bullets">
+    <li><strong>cards_per90 +33 %</strong> (Sparta 2,31 vs adv ⌀ 1,75) —
+      hypotéza: defenzivní rozpad nutí ke spěšným fauleům</li>
+    <li><strong>xga_per90 +8 %</strong> (Sparta 1,21 vs adv ⌀ 1,12) —
+      permisivnější obrana než postupující kluby</li>
+    <li><strong>sot_pct −4 % a xg_per90 −10 %</strong> (Sparta 34,5 vs 35,9;
+      2,00 vs 2,22) — vysoký objem střel (16,1/90 nad ⌀), ale slabší kvalita;
+      hypotéza: turnovery → vynucené dlouhé střely</li>
+  </ul>
+  <p style="font-size:0.95rem; color:var(--muted);">
+    Scout profily jsou seřazeny od největšího gapu (cards) k nejmenšímu.
+    Generický útočný profil je v appendixu — Sparta v útočném objemu
+    už nad průměrem postupujících je, takže "víc útoku" není primární páka.
+    <strong>Toto NENÍ shortlist k akci</strong> — je to methodologická
+    demonstrace, jak by se diagnostická hypotéza propisovala do profilového
+    skenu. Každý kandidát vyžaduje interní ověření dostupnosti, kontraktu,
+    fit-u, a — co nejdůležitější — validaci hypotézy ze začátku této sekce
+    vůči interním datům klubu.
+  </p>
+
   {% if scout_profiles %}
     {% for prof in scout_profiles %}
-    <h3>{{ prof.profile_name }}</h3>
+    <h3 style="margin-top:1.5rem;">{{ prof.profile_name }}</h3>
+    {% if prof.addresses_gap %}
+    <p style="font-size:0.9rem; color:var(--accent); font-weight:600; margin:-0.3rem 0 0.4rem;">
+      Cílí gap: {{ prof.addresses_gap }}
+    </p>
+    {% endif %}
+    {% if prof.rationale %}
+    <p class="note" style="margin-top:0.2rem; white-space:pre-line;">{{ prof.rationale }}</p>
+    {% endif %}
+    {% if prof.candidates %}
     <table>
       <thead>
         <tr>
@@ -585,12 +620,13 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
         {% endfor %}
       </tbody>
     </table>
+    {% else %}
+    <p class="note">Žádní kandidáti — pool je příliš malý pro tuto pozici po filtrech.</p>
+    {% endif %}
     {% endfor %}
   {% else %}
   <p class="note">
-    Profily jsou plánovány na Phase 3 Day 7 (vyžadují fotbalovou intuici k
-    definici target vektorů). Tato sekce zůstane prázdná, dokud nebudou
-    profily explicitně vytvořeny v <span class="code">config/scout_profiles.yaml</span>.
+    Profily jsou prázdné. Populuj <span class="code">config/scout_profiles.yaml</span>.
   </p>
   {% endif %}
 </section>
