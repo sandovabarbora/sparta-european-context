@@ -93,6 +93,38 @@ tbody tr.focus td { color: var(--accent); font-weight: 600; }
   color: var(--muted);
   font-size: 0.9rem;
 }
+.director-tldr {
+  background: #fefcfa;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 1.8rem 2rem;
+  margin: 1.5rem 0 2.5rem;
+}
+.director-tldr h2 {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: none;
+  color: var(--accent);
+}
+.director-tldr p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0.7rem 0;
+}
+.director-tldr .stamp {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 0.15rem 0.5rem;
+  border-radius: 2px;
+  margin-bottom: 0.6rem;
+}
 .toc { font-size: 0.85rem; color: var(--muted); margin: 0 0 2rem; }
 .toc a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
 .toc a:hover { color: var(--accent); border-color: var(--accent); }
@@ -117,8 +149,9 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
     Replikovatelná metoda, ne strategické doporučení.
   </p>
   <nav class="toc">
-    <a href="#exec">Shrnutí (90 s)</a> ·
-    <a href="#methodology">Metodologie</a> ·
+    <a href="#director">30 s (řediteli)</a> ·
+    <a href="#exec">3 min (kontext)</a> ·
+    <a href="#methodology">30 min (metodologie)</a> ·
     <a href="#scout">Profil-match</a> ·
     <a href="#limits">Omezení</a> ·
     <a href="#sources">Zdroje</a>
@@ -126,135 +159,127 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 </header>
 
 {# ──────────────────────────────────────────────────────────────── #}
+{# Director-tier: 30 seconds, pure football language, no jargon     #}
+{# ──────────────────────────────────────────────────────────────── #}
+<section id="director" class="director-tldr">
+  <span class="stamp">30 sekund · pro pana ředitele</span>
+  <h2>Hlavní zjištění jednou větou</h2>
+
+  <p>
+    Sparta v Lize mistrů 2024/25 vypadla v ligové fázi (31. místo z 36).
+    Naše analýza 45 evropských klubů na veřejných datech ukazuje, že
+    <strong class="accent">Sparta stylově patří mezi postupující kluby</strong> —
+    sdílí herní profil s Borussií Dortmund, Arsenalem, Atalantou,
+    Bayerem Leverkusen. Stylový profil tedy není to, kvůli čemu Sparta
+    vypadla.
+  </p>
+
+  <p>
+    Konkrétní jednoduchá odlišnost, kterou veřejná data vidí:
+    <strong class="accent">Sparta dostává o třetinu více karet než průměr postupujícího klubu</strong>
+    (2,3 vs 1,8 / 90 minut). To je hypotéza, ne závěr: může indikovat,
+    že defenzivní strukturu nutí k spěšným zákrokům, kde by postupující
+    kluby spolehlivěji četly hru. Bez Vašich interních dat (tracking,
+    události u soupeřových šancí, fyzická kondice) to nelze potvrdit
+    ani vyvrátit — a to je vlastně hlavní bod této analýzy:
+    <em>veřejná data ukazují, kterou otázku má smysl si na Vašich datech
+    položit.</em>
+  </p>
+
+  <p>
+    Připojený sken evropských peer-tier lig identifikoval tři konkrétní
+    mladé hráče (do 23 let, do 5 mil. €) odpovídající profilu, který by
+    tu hypotézu mohl rozbít — Antoni Kozubal (Lech Poznań), Christiaan
+    Ravych (Cercle Brugge), Jakob Breum (Go Ahead Eagles). Není to
+    shortlist k akci; je to ilustrace, jak se diagnostika
+    promítá do konkrétních jmen.
+  </p>
+
+  <p style="font-style:italic; color:var(--muted); margin-top:1rem; font-size:0.95rem;">
+    Pokud by Vás nebo Vašeho analytika zajímala metodika podrobněji,
+    rád se sejdeme. Pokud ne, analýza zůstává veřejně dostupná
+    (MIT licence) a všechna data + kód jsou v <a href="https://github.com/sandovabarbora/sparta-european-context" style="color:var(--accent);">repozitáři</a>.
+  </p>
+</section>
+
+{# ──────────────────────────────────────────────────────────────── #}
 {# Section A: Executive Summary                                      #}
 {# ──────────────────────────────────────────────────────────────── #}
 <section id="exec" class="exec">
-  <h2>Shrnutí · 90 sekund</h2>
+  <h2>3 min · kontext k diagnostice</h2>
 
-  {% if rigorous %}
-  <p style="font-size:1.15rem; line-height:1.5;">
-    Logistická regrese natrénovaná pouze na veřejných stylových metrikách
-    31 klubů ligové fáze CL 2024/25 (LOO-CV) dosáhne
-    <strong class="accent">AUC = {{ rigorous.spec_A.loo_auc | cz_num(2) }}</strong>
-    s 95% bootstrap CI
-    <strong>[{{ rigorous.bootstrap.ci_95_lower | cz_num(2) }},
-            {{ rigorous.bootstrap.ci_95_upper | cz_num(2) }}]</strong>.
-    Permutační test (B = {{ rigorous.permutation.n_perm }}) dává p =
-    {{ rigorous.permutation.p_value_two_sided | cz_num(3) }}.
-    <strong class="accent">Veřejné stylové metriky samotné nejsou
-    statisticky odlišitelné od náhody jako prediktor CL LP outcome.</strong>
-    To je strukturální limit dat, ne slabost metody — a paradoxně
-    nejsilnější argument pro hodnotu interních klubových dat.
+  <p style="font-size:1.05rem;">
+    Postavili jsme model, který se ze sezony 2024/25 CL ligové fáze
+    pokouší předpovědět, kdo postoupí a kdo vypadne, podle veřejných
+    herních metrik (držení míče, střely, xG, kartování, atd.).
+    <strong>Model na úrovni jednotlivého klubu spolehlivě fungovat
+    nezačal</strong> — 31 zápasů jedné CL sezony je příliš malý vzorek
+    na to, aby veřejná data dala přesnou předpověď. To zjištění samo
+    o sobě je hodnotné: říká, že hloubková práce s vašimi interními
+    daty bude vždycky strukturálně přesnější než cokoliv, co my zvenku
+    poskládáme.
   </p>
 
-  {% if rigorous.sparta_across_specs %}
-  <p style="font-size:1.05rem; margin-top:0.7rem;">
-    Po přidání league-tier fixed effects (Big-5 / mid / small) AUC vyskočí na
-    <strong class="accent">{{ rigorous.spec_B.loo_auc | cz_num(2) }}</strong>
-    a Spartin predikovaný P(postup) <strong>klesne ze
-    {{ (rigorous.sparta_across_specs.spec_A * 100) | round(0) | int }} % (Spec A: style only)
-    na {{ (rigorous.sparta_across_specs.spec_B * 100) | round(0) | int }} % (Spec B: style + tier)</strong>.
-    Předchozí "Sparta měla mít 80 % pravděpodobnost postupu" byl artefakt
-    chybějícího control za ligovou kvalitou. Když ho zavedeme, Sparta hraje
-    rovný zápas a vypadá. To je upřímnější story — i kvantitativně.
+  <p style="font-size:1.05rem;">
+    Ovšem i taková nepřesná predikce ukázala dvě věci:
   </p>
-  {% endif %}
-  {% endif %}
+  <ul class="tldr-bullets">
+    {% if rigorous and rigorous.sparta_across_specs %}
+    <li>
+      Podle veřejných metrik Sparta vypadala spíše jako klub, který by
+      měl postoupit — její <strong>stylistický odhad postupu</strong> se
+      pohyboval kolem <strong>{{ (rigorous.sparta_across_specs.spec_A * 100) | round(0) | int }} %</strong>
+      v naivním modelu.
+    </li>
+    <li>
+      Po férovém zohlednění toho, že Sparta je <strong>český klub v poli
+      z velké části složeném z Big-5 lig</strong> (které mají systémově
+      vyšší kádrové investice), se její šance vyrovnaly k
+      <strong>{{ (rigorous.sparta_across_specs.spec_B * 100) | round(0) | int }} %</strong> — mince.
+      Realita: vypadla. Rozdíl mezi naivním a férovým odhadem (oba ze
+      stejných veřejných dat) ukazuje, jak důležitý je kontext, který
+      veřejná čísla zachytí jen částečně.
+    </li>
+    {% else %}
+    <li>
+      Model nedokáže rozhodnout — interval nejistoty pokrývá většinu
+      rozsahu mezi "jistě postoupí" a "jistě vypadne".
+    </li>
+    {% endif %}
+  </ul>
 
   {% if predictor_svg %}
   <div class="atlas-wrap">
     {{ predictor_svg | safe }}
   </div>
   <p style="font-style:italic; color:var(--muted); font-size:0.85rem; margin-top:-0.4rem;">
-    Graf výše: predikce Spec A (style only). Spec B + tier kontrola posouvá
-    Spartu doleva k pravdě (k 50 %), Red Star Belehrad také, většinu falešně
-    pozitivních.
+    Predikce naivního modelu (vodorovná osa) vs skutečný výsledek (svislá
+    osa). Spartu vidíte vpravo nahoře — model ji řadil mezi postupující,
+    realita ne. Stejnou chybu (různě velkou) udělal u Red Star Bělehrad,
+    Young Boys, Bologna. Naopak Brest, podle modelu se 18 % nadějí,
+    postoupil — model takovou hloubku z veřejných dat nezná.
   </p>
   {% endif %}
 
-  {% if rigorous %}
-  <h3 style="margin-top:1.4rem;">Specifikační stabilita — co se mění s kontrolami</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Specifikace</th>
-        <th class="num">AUC (LOO)</th>
-        <th class="num">Brier</th>
-        <th class="num">n_feat</th>
-        <th class="num">P(Sparta postup)</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% set sa = rigorous.sparta_across_specs %}
-      <tr>
-        <td><strong>A:</strong> jen styl (7 metrik)</td>
-        <td class="num">{{ rigorous.spec_A.loo_auc | cz_num(2) }}</td>
-        <td class="num">{{ rigorous.spec_A.loo_brier | cz_num(2) }}</td>
-        <td class="num">7</td>
-        <td class="num">{{ (sa.spec_A * 100) | round(1) }} %</td>
-      </tr>
-      <tr class="focus">
-        <td><strong>B:</strong> styl + league_tier FE</td>
-        <td class="num">{{ rigorous.spec_B.loo_auc | cz_num(2) }}</td>
-        <td class="num">{{ rigorous.spec_B.loo_brier | cz_num(2) }}</td>
-        <td class="num">9</td>
-        <td class="num">{{ (sa.spec_B * 100) | round(1) }} %</td>
-      </tr>
-      <tr>
-        <td><strong>C:</strong> jen league_tier (no style)</td>
-        <td class="num">{{ rigorous.spec_C.loo_auc | cz_num(2) }}</td>
-        <td class="num">{{ rigorous.spec_C.loo_brier | cz_num(2) }}</td>
-        <td class="num">2</td>
-        <td class="num">{{ (sa.spec_C * 100) | round(1) }} %</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="note" style="margin-top:0.4rem;">
-    <strong>Klíčový econometrický nález:</strong> Spec C (jen ligová tier)
-    AUC ≈ Spec A (jen styl). Ale Spec B (oba) AUC dosáhne
-    {{ rigorous.spec_B.loo_auc | cz_num(2) }} — kombinace přidává hodnotu
-    nad oběma složkami samostatně. Style + tier nesdílí stejný signál.
-    Spartě v Spec B padá P(postup) z {{ (sa.spec_A * 100) | round(0) | int }} %
-    na {{ (sa.spec_B * 100) | round(0) | int }} % protože tier-kontrola
-    "trestá" malou ligu — což realisticky odpovídá tomu, že český klub
-    v CL hraje proti polím v průměru bohatším o desetinásobky tržní hodnoty
-    kádrů. Interní data klubu mohou kvantifikovat, kolik z té handicap je
-    skutečně fyzický (kádrová hloubka, fitness pod zátěží 2 zápasy/týdně)
-    vs kolik je čistě informační (taktická příprava, opposition scouting).
+  <p style="font-size:1.05rem;">
+    Konkrétní gap, na který naše analýza prsta ukazuje:
+    <strong>Sparta dostává o třetinu více karet než průměr postupujícího
+    klubu</strong>. To je nejvýraznější jednoduchá odlišnost (2,31
+    vs 1,75 karet na 90 minut). Hypotéza: defenzivní rozpad nutí k
+    spěšným/desperátním zákrokům namísto positional anticipation, kterou
+    elitní kluby Big-5 ligy ovládají s nadprůměrnou kádrovou hloubkou.
+    Hypotéza ne ověřená — ověřit ji dokáží jen interní data klubu
+    (tracking polohy hráče v okamžiku faulu, defensive event sequences,
+    fitness pod zátěží).
   </p>
 
-  {% if rigorous.calibration_bins %}
-  <h4>Kalibrační kvartil-bin (Spec A, LOO predikce)</h4>
-  <table>
-    <thead>
-      <tr>
-        <th>Bin predikce</th>
-        <th class="num">n</th>
-        <th class="num">⌀ pred.</th>
-        <th class="num">⌀ skutečnost</th>
-        <th class="num">odchylka</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for b in rigorous.calibration_bins %}
-      <tr>
-        <td><span class="code">{{ b.bin_range }}</span></td>
-        <td class="num">{{ b.n }}</td>
-        <td class="num">{{ (b.predicted_p_mean * 100) | round(0) }} %</td>
-        <td class="num">{{ (b.actual_advance_rate * 100) | round(0) }} %</td>
-        <td class="num">{% set d = (b.actual_advance_rate - b.predicted_p_mean) * 100 %}{% if d > 0 %}+{% endif %}{{ d | round(0) }} pp</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  <p class="note">
-    Model je v dolních binech příliš opatrný (predikuje 48 %, ale 75 % postupuje)
-    a v horních binech příliš sebevědomý (predikuje 89 %, ale postupuje
-    75 %). Klasická miscalibration na extrémech — opět symptom příliš
-    malého trénovacího setu (n = 31, p = 7).
+  <p style="font-size:0.95rem; color:var(--muted); margin-top:1rem;">
+    Podrobná metodologie (přesnost modelu, intervaly nejistoty, permutační
+    test, specifikační varianty, kalibrace) je v sekci níže — <em>určená
+    pro analytický tým</em>. Detailní seznam scout kandidátů s odůvodněním
+    profilů a vazbou na konkrétní Spartin gap je ještě dál.
   </p>
-  {% endif %}
-  {% endif %}
+</section>
 
   {% if top_counterfactuals %}
   <h3 style="margin-top:1rem;">Counterfactual: kolik by pomohlo "vylepšit" jednu metriku?</h3>
@@ -402,7 +427,97 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 {# Section B: Methodology                                            #}
 {# ──────────────────────────────────────────────────────────────── #}
 <section id="methodology">
-  <h2>Metodologie</h2>
+  <h2>Metodologie · pro analytika</h2>
+
+  {% if rigorous %}
+  <h3>Predikční model — robustnost</h3>
+  <p>
+    L2-regularizovaná logistická regrese trénovaná na 7 z-skórovaných
+    stylových metrikách 31 klubů ligové fáze CL 2024/25 (advance vs
+    eliminate, leave-one-out cross-validation). Specifikace A používá
+    pouze styl; Specifikace B přidává league-tier fixed effects
+    (Big-5 / mid: POR + NED / small: vše ostatní); Specifikace C
+    používá pouze tier-FE.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Specifikace</th>
+        <th class="num">AUC (LOO)</th>
+        <th class="num">Brier</th>
+        <th class="num">n_feat</th>
+        <th class="num">P(Sparta advance)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set sa = rigorous.sparta_across_specs %}
+      <tr>
+        <td><strong>A:</strong> style only</td>
+        <td class="num">{{ rigorous.spec_A.loo_auc | cz_num(2) }}</td>
+        <td class="num">{{ rigorous.spec_A.loo_brier | cz_num(2) }}</td>
+        <td class="num">7</td>
+        <td class="num">{{ (sa.spec_A * 100) | round(1) }} %</td>
+      </tr>
+      <tr class="focus">
+        <td><strong>B:</strong> style + league_tier FE</td>
+        <td class="num">{{ rigorous.spec_B.loo_auc | cz_num(2) }}</td>
+        <td class="num">{{ rigorous.spec_B.loo_brier | cz_num(2) }}</td>
+        <td class="num">9</td>
+        <td class="num">{{ (sa.spec_B * 100) | round(1) }} %</td>
+      </tr>
+      <tr>
+        <td><strong>C:</strong> league_tier only</td>
+        <td class="num">{{ rigorous.spec_C.loo_auc | cz_num(2) }}</td>
+        <td class="num">{{ rigorous.spec_C.loo_brier | cz_num(2) }}</td>
+        <td class="num">2</td>
+        <td class="num">{{ (sa.spec_C * 100) | round(1) }} %</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Bootstrap 95% CI na Spec A AUC: <strong>[{{ rigorous.bootstrap.ci_95_lower | cz_num(2) }},
+    {{ rigorous.bootstrap.ci_95_upper | cz_num(2) }}]</strong>
+    (B = {{ rigorous.bootstrap.n_boot_requested }}, valid = {{ rigorous.bootstrap.n_valid_resamples }}).
+    Permutační test (B = {{ rigorous.permutation.n_perm }}): observed AUC
+    {{ rigorous.permutation.observed_auc | cz_num(3) }}, null median
+    {{ rigorous.permutation.null_median_auc | cz_num(3) }},
+    two-sided <strong>p = {{ rigorous.permutation.p_value_two_sided | cz_num(3) }}</strong>.
+    Spec A AUC tedy <strong>není statisticky odlišitelný od náhody</strong> při
+    α = 0,05 — což je samo o sobě podstatný výsledek, ne neúspěch metody.
+  </p>
+
+  {% if rigorous.calibration_bins %}
+  <h4>Kalibrace (Spec A, LOO predikce, kvartil-bin)</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>Bin predikce</th>
+        <th class="num">n</th>
+        <th class="num">⌀ pred.</th>
+        <th class="num">⌀ skutečnost</th>
+        <th class="num">odchylka</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in rigorous.calibration_bins %}
+      <tr>
+        <td><span class="code">{{ b.bin_range }}</span></td>
+        <td class="num">{{ b.n }}</td>
+        <td class="num">{{ (b.predicted_p_mean * 100) | round(0) }} %</td>
+        <td class="num">{{ (b.actual_advance_rate * 100) | round(0) }} %</td>
+        <td class="num">{% set d = (b.actual_advance_rate - b.predicted_p_mean) * 100 %}{% if d > 0 %}+{% endif %}{{ d | round(0) }} pp</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    Miscalibration v extrémních binech (over-confident vysoké binů,
+    under-confident dolních) — symptom n = 31, p = 7. Pro robustní
+    kalibraci by chtěla aspoň 3-4 sezony s konzistentním formátem;
+    nový 36-team Swiss LP debutoval 2024/25, takže to teprve uvidíme.
+  </p>
+  {% endif %}
+  {% endif %}
 
   <h3>Atlas: hlavní komponenty</h3>
   {% if loadings.metrics %}
