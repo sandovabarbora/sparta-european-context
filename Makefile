@@ -95,6 +95,9 @@ atlas-trajectory:
 outcome-analysis:
 	$(PY) -m sparta_european_context.outcome_analysis
 
+predictor:
+	$(PY) -m sparta_european_context.cl_predictor
+
 scout:
 	$(PY) -m sparta_european_context.scout
 

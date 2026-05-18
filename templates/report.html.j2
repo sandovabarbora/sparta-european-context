@@ -131,15 +131,86 @@ footer { margin-top: 4rem; font-size: 0.8rem; color: var(--muted); border-top: 1
 <section id="exec" class="exec">
   <h2>Shrnutí · 90 sekund</h2>
 
-  <p style="font-size:1.1rem; line-height:1.5;">
-    V Lize mistrů 2024/25 vypadlo 12 ze 36 týmů v ligové fázi. Sparta
-    byla 31. — mezi vypadlými. <strong class="accent">Stylisticky ale
-    nepatří k vypadlým, nýbrž k postupujícím:</strong> svým útokem
-    překračuje průměr 24 postupujících klubů, defenzivně se ale řadí
-    blíže ke 12 vypadlým. <em>Veřejně dostupná data ukazují, že brzda
-    není ofenziva, ale obrana — a obrana je přesně oblast, kde interní
-    data klubu (tracking, defensive event data) mají největší přidanou
-    hodnotu oproti veřejné agregaci.</em>
+  {% if sparta_prediction.predicted_p is defined %}
+  <p style="font-size:1.15rem; line-height:1.5;">
+    Logistická regrese natrénovaná na sedmi veřejných stylových
+    metrikách 31 klubů ligové fáze CL 2024/25 (leave-one-out CV) dala
+    Spartě <strong class="accent">{{ (sparta_prediction.predicted_p * 100) | round(0) | int }}% pravděpodobnost postupu</strong>.
+    Sparta vypadla. <strong class="accent">Reziduum {{ ((sparta_prediction.residual) * 100) | round(0) | int }} procentních bodů</strong>
+    je gap mezi tím, co veřejná data vidí, a tím, co se reálně stalo
+    na hřišti — gap, který interní data klubu (tracking, defensive event
+    data, fitness, game-state taktiky, opposition prep) musí vysvětlit,
+    protože veřejná agregace to nedokáže.
+  </p>
+
+  {% if predictor_diag.loo_auc is defined %}
+  <p style="font-style:italic; color:var(--muted); font-size:0.9rem; margin-top:-0.4rem;">
+    Model overall: AUC = {{ predictor_diag.loo_auc | cz_num(2) }} ·
+    accuracy = {{ predictor_diag.loo_accuracy | cz_num(2) }} ·
+    Brier = {{ predictor_diag.loo_brier_score | cz_num(2) }}.
+    AUC blízko 0,5 znamená, že veřejné stylové metriky <strong>nejsou
+    dobrý prediktor CL LP výsledku</strong> — to není slabost téhle
+    konkrétní metody, ale strukturální limit veřejných dat. Sparta není
+    sama: Red Star Belehrad měl predikci 97% (vypadl), Young Boys 87%
+    (vypadl), Bologna 70% (vypadla). Brest šel proti modelu z opačné
+    strany — predikce 18%, postoupil.
+  </p>
+  {% endif %}
+  {% endif %}
+
+  {% if predictor_svg %}
+  <div class="atlas-wrap">
+    {{ predictor_svg | safe }}
+  </div>
+  {% endif %}
+
+  {% if top_counterfactuals %}
+  <h3 style="margin-top:1rem;">Counterfactual: kolik by pomohlo "vylepšit" jednu metriku?</h3>
+  <p style="font-size:0.9rem; color:var(--muted); margin:0.2rem 0 0.6rem;">
+    Pro Spartu: kdyby jediná metrika dosáhla průměru postupujících
+    (ostatní zůstávají stejné), jak by se posunula modelová P(postup)?
+    Baseline = {{ (top_counterfactuals[0].baseline_p * 100) | round(0) | int }} %.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Metrika</th>
+        <th class="num">Sparta</th>
+        <th class="num">Postupující ⌀</th>
+        <th class="num">Nová P</th>
+        <th class="num">ΔP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in top_counterfactuals %}
+      <tr>
+        <td><span class="code">{{ c.metric }}</span></td>
+        <td class="num">{{ c.sparta_value | cz_num(2) }}</td>
+        <td class="num">{{ c.advancer_mean | cz_num(2) }}</td>
+        <td class="num">{{ (c.counterfactual_p * 100) | round(1) }} %</td>
+        <td class="num">{% if c.delta_p > 0 %}+{% endif %}{{ (c.delta_p * 100) | round(1) }} %</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:0.4rem;">
+    <strong>Důležitý nález:</strong> ani úprava jediné metriky neposouvá
+    P o víc než ~5 procentních bodů. To znamená, že Spartin gap mezi
+    79% modelovou pravděpodobností a 0% realitou <strong>nelze vysvětlit
+    zlepšením jediné veřejné metriky</strong>. Vysvětlení leží mimo to,
+    co tato analýza vidí — a to je přesně argument pro hodnotu interních dat.
+  </p>
+  {% endif %}
+
+  <h3 style="margin-top:1.4rem;">Stylistická pozice (kontext k predikci)</h3>
+  <p>
+    V Lize mistrů 2024/25 vypadlo 12 ze 36 týmů v ligové fázi. Na
+    univariate srovnání 24 postupujících vs 8 vypadlých (kvůli FBref
+    restrikcím nemáme data pro 4 z 12 vypadlých) Sparta v ofenzivních
+    metrikách překračuje průměr postupujících, defenzivně se řadí blíže
+    vypadlým. Multivariate model (předchozí sekce) ale ukazuje, že tato
+    descriptive pattern <strong>není dost silná na to, aby outcome
+    skutečně predikovala</strong> — proto nestačí.
   </p>
 
   {% if discriminator_svg %}

@@ -31,6 +31,7 @@ MODULES = [
     "sparta_european_context.scout_similarity",
     "sparta_european_context.scout",
     "sparta_european_context.outcome_analysis",
+    "sparta_european_context.cl_predictor",
     "sparta_european_context.render",
     "sparta_european_context.inspect_phase1",
     "sparta_european_context.verify_auth",

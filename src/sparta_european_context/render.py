@@ -27,6 +27,7 @@ import logging
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from sparta_european_context.config import (
@@ -300,6 +301,99 @@ def render_discriminator_svg(
     return buf.getvalue().split("?>", 1)[-1].lstrip()
 
 
+def render_predictor_svg(
+    predictions: pd.DataFrame,
+    focus_team: str = SPARTA_KEY,
+) -> str:
+    """Per-club: x = LOO-CV predicted P(advance), y = actual outcome (jittered).
+
+    Bands at top/bottom mark "actual advanced" / "actual eliminated".
+    Diagonal-ish ideal would have advancers right (high P) + eliminees
+    left (low P). Most-wrong clubs (|residual| > 0.4) are labelled.
+    Sparta highlighted regardless of residual.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    if predictions.empty:
+        return ""
+
+    rng = np.random.default_rng(42)
+    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=100)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+
+    for actual, y_base, color, label in [
+        (1, 1.0, "#3d8c5c", "Postoupili (1.–24.)"),
+        (0, 0.0, "#b5443a", "Vypadli (25.–36.)"),
+    ]:
+        sub = predictions[predictions["actual_advanced"] == actual]
+        jitter = rng.uniform(-0.06, 0.06, size=len(sub))
+        ax.scatter(
+            sub["predicted_p_advance_loo"], np.full(len(sub), y_base) + jitter,
+            s=80, alpha=0.7, edgecolor="white", linewidth=0.7,
+            color=color, label=label,
+        )
+
+    # Label model-wrong clubs (|residual| > 0.4)
+    for _, row in predictions.iterrows():
+        name = row["display_name"]
+        is_focus = name == focus_team
+        if not (row["model_wrong"] or is_focus):
+            continue
+        y_base = 1.0 if row["actual_advanced"] else 0.0
+        ax.annotate(
+            name,
+            (row["predicted_p_advance_loo"], y_base),
+            fontsize=9 if is_focus else 8,
+            color=ACCENT_COLOR if is_focus else NEUTRAL_TEXT,
+            weight="bold" if is_focus else "normal",
+            xytext=(6, 8 if y_base == 1 else -16), textcoords="offset points",
+            alpha=0.95,
+        )
+
+    # Sparta marker ring
+    sparta_row = predictions[predictions["display_name"] == focus_team]
+    if not sparta_row.empty:
+        y_base = 1.0 if sparta_row["actual_advanced"].iloc[0] else 0.0
+        ax.scatter(
+            sparta_row["predicted_p_advance_loo"], [y_base],
+            s=260, facecolors="none", edgecolors=ACCENT_COLOR,
+            linewidths=2.4, zorder=5,
+        )
+
+    # 0.5 decision threshold
+    ax.axvline(0.5, color=GRID_COLOR, linewidth=1.0, linestyle="--", alpha=0.7)
+    ax.text(0.5, 0.5, "  práh modelu", color=MUTED_TEXT, fontsize=7,
+            va="center", ha="left", style="italic")
+
+    ax.set_xlim(-0.05, 1.05)
+    ax.set_ylim(-0.4, 1.4)
+    ax.set_yticks([0, 1])
+    ax.set_yticklabels(["vypadl", "postoupil"], color=MUTED_TEXT, fontsize=9)
+    ax.set_xlabel(
+        "Modelová pravděpodobnost postupu (LOO-CV)",
+        color=MUTED_TEXT, fontsize=9,
+    )
+    ax.tick_params(colors=MUTED_TEXT, labelsize=8)
+    for spine in ax.spines.values():
+        spine.set_edgecolor(GRID_COLOR)
+    ax.legend(loc="center right", fontsize=8, frameon=False, labelcolor=MUTED_TEXT)
+    ax.text(
+        0.5, 1.04,
+        "Predikce vs realita · L2-regularized logistic regression, 7 stylových metrik",
+        transform=ax.transAxes, ha="center", va="bottom",
+        fontsize=9, color=MUTED_TEXT, style="italic",
+    )
+
+    fig.tight_layout()
+    buf = io.StringIO()
+    fig.savefig(buf, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return buf.getvalue().split("?>", 1)[-1].lstrip()
+
+
 # ---------------------------------------------------------------------------
 # Report context assembly
 # ---------------------------------------------------------------------------
@@ -327,6 +421,8 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
     scout_matches = _try_read(processed_dir / "scout_matches.parquet")
     imputer_metrics = _try_read_json(processed_dir / "atlas_imputer_metrics.json")
     discriminators = _try_read(processed_dir / "cl_discriminators.parquet")
+    predictions = _try_read(processed_dir / "cl_predictions.parquet")
+    predictor_diag = _try_read_json(processed_dir / "cl_predictor_diagnostics.json")
 
     # Loadings frame coming from parquet has metric as a column, not index;
     # set the index for template lookups.
@@ -391,6 +487,30 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
         discriminator_svg = render_discriminator_svg(annotated)
         top_discriminators = describe_top_discriminators(discriminators, n=3)
 
+    # Predictor chart + headline numbers
+    predictor_svg = ""
+    sparta_prediction: dict = {}
+    model_wrong_clubs: list[dict] = []
+    top_counterfactuals: list[dict] = []
+    if not predictions.empty:
+        predictor_svg = render_predictor_svg(predictions, focus_team=SPARTA_KEY)
+        sp = predictions[predictions["display_name"] == SPARTA_KEY]
+        if not sp.empty:
+            row = sp.iloc[0]
+            sparta_prediction = {
+                "predicted_p": float(row["predicted_p_advance_loo"]),
+                "actual_advanced": bool(row["actual_advanced"]),
+                "residual": float(row["residual_p"]),
+            }
+        # Top 5 model-wrong clubs (highest abs residual)
+        model_wrong_clubs = predictions.head(5).to_dict("records")
+    if predictor_diag and "sparta_counterfactuals" in predictor_diag:
+        cfs = predictor_diag["sparta_counterfactuals"]
+        top_counterfactuals = sorted(
+            [{"metric": k, **v} for k, v in cfs.items()],
+            key=lambda x: -abs(x["delta_p"]),
+        )[:5]
+
     return {
         "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="minutes"),
         "season": "2024/25",
@@ -418,6 +538,11 @@ def build_context(processed_dir: Path = PROCESSED_DIR) -> dict:
         "discriminator_svg": discriminator_svg,
         "top_discriminators": top_discriminators,
         "discriminators_full": discriminators.to_dict("records") if not discriminators.empty else [],
+        "predictor_svg": predictor_svg,
+        "predictor_diag": predictor_diag,
+        "sparta_prediction": sparta_prediction,
+        "model_wrong_clubs": model_wrong_clubs,
+        "top_counterfactuals": top_counterfactuals,
     }
 
 
